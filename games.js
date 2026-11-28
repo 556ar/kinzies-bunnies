@@ -659,7 +659,7 @@ function snackGame(stage, api){
         wrap.classList.remove("binky"); void wrap.offsetWidth; wrap.classList.add("binky");
         FX.burst(m.x+20, m.y-30, {type:"heart", count:16, speed:4.5, up:true, size:10});
         FX.sfx("chime");
-        api.say(api.fill("Favorite snack! {Bunny} did a happy binky!"), "ok");
+        api.say(api.fill("Favorite snack! {Bunny} did a Tooth purr!"), "ok");
         sinceCheer = 0;
       }, 450));
       timers.push(setTimeout(newFav, 1600));
