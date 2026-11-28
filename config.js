@@ -2,8 +2,8 @@
 window.BUNNY_CONFIG = {
   // From Supabase: Project Settings -> API. The "anon public" key is meant to be public;
   // the database rules in supabase-setup.sql keep each person's progress private.
-  supabaseUrl: "YOUR_SUPABASE_URL",
-  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY",
+  supabaseUrl: "https://ryxucxqdaljouemijavo.supabase.co",
+  supabaseAnonKey: "sb_publishable_XGGwHDOIDcYq86ZpMv3WYg_dLJuxdM5",
 
   // Starting names (she can change them on the site).
   bunnyName: "",

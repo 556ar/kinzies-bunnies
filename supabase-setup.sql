@@ -7,6 +7,9 @@ create table if not exists public.bunny_progress (
   updated_at timestamptz not null default now()
 );
 
+-- Signed-in people may use the table (the policies below still limit them to their own row).
+grant select, insert, update on public.bunny_progress to authenticated;
+
 -- Each person can only read and change their own row.
 alter table public.bunny_progress enable row level security;
 
