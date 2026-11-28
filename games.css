@@ -190,6 +190,48 @@
 .paw span{position:absolute;bottom:6%;left:0;right:0;text-align:center;font-size:.75rem;font-weight:800;color:var(--muted)}
 .paw.done span{color:var(--clover)}
 
+/* ---------- free play: endless modes hide the goal meter ---------- */
+.game-sheet.endless .g-meter{visibility:hidden}
+
+/* ---------- snack bar ---------- */
+.g-snack{display:flex;flex-direction:column;justify-content:space-between;padding:10px;gap:8px;
+  background:radial-gradient(ellipse at 50% 60%,var(--hay-soft),var(--surface-2) 70%)}
+.snack-wrap{position:relative;align-self:center;flex:1 1 0;min-height:0;height:100%;width:auto;max-width:86%;aspect-ratio:200/175;margin-top:4px}
+.snack-wrap .bunny{width:100%;height:100%}
+.snack-crave{position:absolute;right:-4%;top:-2%;display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px 16px 16px 4px;padding:4px 8px 4px 10px;box-shadow:var(--shadow)}
+.snack-crave span{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.snack-crave svg{width:30px;height:30px}
+.snack-crave.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1)}
+.snack-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:color-mix(in srgb,#8d6a3a 14%,var(--surface));
+  border:1px solid var(--line);border-radius:18px;padding:6px}
+.snack-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;transition:translate .3s cubic-bezier(.3,1.4,.5,1),opacity .2s,transform .2s;animation:popin .35s both}
+.snack-card svg{width:min(44px,80%);height:auto;aspect-ratio:1;pointer-events:none}
+.snack-card span{font-size:.62rem;font-weight:800;line-height:1.15;text-align:center;pointer-events:none}
+.snack-card.held{transition:none;z-index:3;transform:scale(1.12);cursor:grabbing}
+.snack-card.gone{opacity:0;transform:scale(.7)}
+.snack-card.enter{animation:popin .35s cubic-bezier(.3,1.6,.5,1) both}
+.snack-fly{position:absolute;width:48px;height:48px;pointer-events:none;z-index:4;transition:transform .38s cubic-bezier(.4,.1,.6,1),opacity .38s}
+.snack-fly svg{width:100%;height:100%}
+.bunny .nose{transform-box:fill-box;transform-origin:center}
+.bunny.munch .nose{animation:nosewig .13s ease-in-out 6}
+.bunny.munch .whole{animation:chew .6s ease-in-out}
+.bunny.munch .cheek{opacity:1}
+@keyframes nosewig{50%{transform:translateY(-1.5px) scale(1.25,.8)}}
+@keyframes chew{20%,60%{transform:rotate(-2deg) translateY(1px)}40%,80%{transform:rotate(1.5deg)}}
+.snack-wrap.binky .whole{animation:binky .7s cubic-bezier(.3,.7,.4,1)}
+
+/* ---------- free petting ---------- */
+.g-petfree{cursor:none}
+@media (hover:none){ .g-petfree{cursor:auto} }
+.pet-hand{position:absolute;left:0;top:0;width:64px;height:64px;margin:-52px 0 0 -30px;pointer-events:none;opacity:0;z-index:4;
+  transform:scale(.6) rotate(-10deg);transition:opacity .15s,transform .2s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+.pet-hand svg{width:100%;height:100%}
+.pet-hand.on{opacity:1;transform:scale(1) rotate(-10deg)}
+.pet-hand.petting svg{animation:stroke .45s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes stroke{50%{transform:rotate(14deg) translateY(3px)}}
+
 @media (prefers-reduced-motion: reduce){
   .spot-ring,.scrub-tag,.purr-text.show,.w-water i{animation:none!important}
 }

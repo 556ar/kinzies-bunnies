@@ -33,7 +33,7 @@ const PALETTE = {
 FX.burst = function(x, y, o){
   o = o || {};
   ensure();
-  const type = o.type || "confetti", cols = PALETTE[type] || PALETTE.confetti;
+  const type = o.type || "confetti", cols = o.colors || PALETTE[type] || PALETTE.confetti;
   const n = reduce ? Math.min(5, o.count||14) : (o.count||14);
   for(let i=0;i<n;i++){
     const a = o.up ? (-Math.PI/2 + (Math.random()-.5)*(o.spread||1.6)) : Math.random()*Math.PI*2;

@@ -50,6 +50,18 @@ button{font:inherit;color:inherit}
 .hero{background:linear-gradient(180deg,var(--clover-soft),var(--surface) 78%);border:1px solid var(--line);border-radius:28px;padding:20px 20px 18px;position:relative;overflow:hidden}
 .hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .date{font-weight:700;color:var(--muted);font-size:.9rem}
+.play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.play-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;
+  transition:transform .15s,border-color .2s}
+.play-tile.snack{background:linear-gradient(160deg,var(--hay-soft),var(--surface-2))}
+.play-tile.pet{background:linear-gradient(160deg,var(--blush-soft),var(--surface-2))}
+.play-tile:hover{border-color:var(--clover)}
+.play-tile:active{transform:scale(.97)}
+.pt-art svg{width:52px;height:52px;display:block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.play-tile:hover .pt-art svg{transform:rotate(-8deg) scale(1.08)}
+.pt-text{display:flex;flex-direction:column}
+.pt-name{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.pt-stat{font-size:.8rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .top-right{display:inline-flex;align-items:center;gap:8px}
 .streak svg{width:16px;height:16px}
 .sound-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -245,6 +257,20 @@ textarea{min-height:110px;resize:vertical}
     <ul class="tasks" id="dailyList"></ul>
   </section>
 
+  <section class="card" aria-labelledby="playTitle">
+    <div class="card-head"><h2 id="playTitle">Free play</h2><span class="eyebrow">No goals, just fun</span></div>
+    <div class="play-grid">
+      <button class="play-tile snack" id="freeSnack" type="button">
+        <span class="pt-art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 52 L36 22 C40 18 46 24 42 28 Z" fill="#f08a3c"/><path d="M38 23 C37 14 42 9 46 9 C45 13 45 17 40 24Z" fill="#6fbf73"/><path d="M44 56 C32 47 29 35 33 29 C37 25 49 25 53 29 C57 35 54 47 44 56Z" fill="#e0464f"/><path d="M34 27 L40 24 L44 18 L48 24 L54 27 L46 29 L44 32 L41 29Z" fill="#5cae5f"/></svg></span>
+        <span class="pt-text"><span class="pt-name">Snack bar</span><span class="pt-stat" id="snackStat">Feed as many as you like</span></span>
+      </button>
+      <button class="play-tile pet" id="freePet" type="button">
+        <span class="pt-art" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="#f6d3b8" stroke="#c98f6e" stroke-width="2.2" stroke-linejoin="round"><rect x="14" y="28" width="9" height="27" rx="4.5"/><rect x="23" y="30" width="9" height="30" rx="4.5"/><rect x="32" y="30" width="9" height="29" rx="4.5"/><rect x="41" y="28" width="8.5" height="24" rx="4.25"/><path d="M12 12 C12 6 50 6 50 12 L50 36 C50 41 12 41 12 36 Z"/><path d="M50 18 C59 18 63 27 59 33 L51 39 Z"/></g><path d="M27 20 c-2 -3 -7 -1 -5 3 l5 5 l5 -5 c2 -4 -3 -6 -5 -3z" fill="#f29fb2"/></svg></span>
+        <span class="pt-text"><span class="pt-name">Pet the bunny</span><span class="pt-stat" id="heartStat">Cuddles, no goals</span></span>
+      </button>
+    </div>
+  </section>
+
   <section class="card weekly" aria-labelledby="weeklyTitle">
     <div class="card-head"><h2 id="weeklyTitle">Every so often</h2><span class="eyebrow">Weekly &amp; monthly</span></div>
     <ul class="tasks" id="weeklyList"></ul>
@@ -257,12 +283,10 @@ textarea{min-height:110px;resize:vertical}
 
   <section class="card">
     <details id="settings">
-      <summary>Names &amp; love notes</summary>
+      <summary>Names</summary>
       <div class="fields">
         <label for="bunnyName">Bunny's name<input id="bunnyName" maxlength="30" placeholder="e.g. Clover" autocomplete="off"></label>
-        <label for="herName">What should the notes call you?<input id="herName" maxlength="30" placeholder="e.g. babe, or your name" autocomplete="off"></label>
-        <label for="notes">Extra love notes <small>One per line. These get mixed in with the others when a task is ticked.</small>
-          <textarea id="notes" placeholder="Write a few of your own..."></textarea></label>
+        <label for="herName">Your name <small>Optional. Sometimes used in the messages.</small><input id="herName" maxlength="30" placeholder="Your name" autocomplete="off"></label>
       </div>
     </details>
   </section>
@@ -385,6 +409,8 @@ function clean(s){
   if(typeof s.bunny==="string") b.bunny = s.bunny.slice(0,30);
   if(typeof s.her==="string") b.her = s.her.slice(0,30);
   b.notes = typeof s.notes==="string" ? s.notes.slice(0,4000) : "";
+  b.snacks = Math.max(0, Math.floor(Number(s.snacks)||0));
+  b.hearts = Math.max(0, Math.floor(Number(s.hearts)||0));
   if(s.days && typeof s.days==="object") for(const k in s.days){ if(/^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(s.days[k])) b.days[k]=s.days[k].filter(x=>typeof x==="string"); }
   if(s.weekly && typeof s.weekly==="object") for(const k in s.weekly){ const w=s.weekly[k]; if(w && typeof w==="object") b.weekly[k]={last:typeof w.last==="string"?w.last:null, prev:typeof w.prev==="string"?w.prev:null}; }
   b.updatedAt = Number(s.updatedAt)||0;
@@ -494,9 +520,24 @@ $("authForm").addEventListener("submit", async e=>{
 $("signOut").addEventListener("click", async ()=>{ if(dirty){ clearTimeout(saveTimer); await pushRemote(); } await sb.auth.signOut(); });
 
 /* ---------- text helpers ---------- */
+/* Pet names show up only some of the time: a ", {her}" spot is either filled with a random
+   pet name or dropped, and messages without a spot occasionally get one added at the end. */
+function petName(){
+  const P = window.BUNNY_PRAISE || {}, pool = Array.isArray(P.petNames) ? P.petNames.slice() : [];
+  const own = state.her.trim(); if(own) pool.push(own);
+  return pool.length ? pool[Math.floor(Math.random()*pool.length)] : "";
+}
+function petChance(){ const c = (window.BUNNY_PRAISE||{}).petNameChance; return typeof c==="number" ? c : .4; }
 function fill(t){
-  const b = state.bunny.trim(), h = state.her.trim() || "love";
-  return t.replace(/\{Bunny\}/g, b || "Your bunny").replace(/\{bunny\}/g, b || "your bunny").replace(/\{her\}/g, h);
+  const b = state.bunny.trim();
+  t = String(t).replace(/\{Bunny\}/g, b || "Your bunny").replace(/\{bunny\}/g, b || "your bunny");
+  return t.replace(/,?\s*\{her\}/g, ()=>{ const n = Math.random() < petChance() ? petName() : ""; return n ? ", "+n : ""; });
+}
+function praiseFill(t){
+  const hadSpot = /\{her\}/.test(t);
+  let s = fill(t);
+  if(!hadSpot && Math.random() < petChance()){ const n = petName(); if(n) s = s.replace(/([.!])$/, ", "+n+"$1"); }
+  return s;
 }
 const recent = [];
 function pick(pool){
@@ -507,13 +548,13 @@ function pick(pool){
 }
 function affirmation(taskId){
   const P = window.BUNNY_PRAISE || {};
-  const own = (Array.isArray(CFG.loveNotes)?CFG.loveNotes:[]).concat(state.notes.split("\n")).map(s=>String(s).trim()).filter(Boolean);
+  const own = (Array.isArray(CFG.loveNotes)?CFG.loveNotes:[]).map(s=>String(s).trim()).filter(Boolean);
   const taskPool = (P.tasks && P.tasks[taskId] && P.tasks[taskId].length) ? P.tasks[taskId] : (TASK_LINES[taskId] || []);
   const general = (P.general && P.general.length) ? P.general : LINES;
   const r = Math.random();
-  if(own.length && r < .3) return fill(pick(own));
-  if(taskPool.length && r < .78) return fill(pick(taskPool));
-  return fill(pick(general));
+  if(own.length && r < .3) return praiseFill(pick(own));
+  if(taskPool.length && r < .78) return praiseFill(pick(taskPool));
+  return praiseFill(pick(general));
 }
 
 /* ---------- render ---------- */
@@ -545,6 +586,7 @@ function render(){
   ][mood];
   $("meterFill").style.width = (frac*100)+"%";
   $("countLabel").textContent = n + " of " + total + " done today";
+  renderStats();
 
   const list = $("dailyList"); list.textContent = "";
   for(const t of DAILY){
@@ -627,12 +669,29 @@ function undoWeekly(id){
   persist(); render(); const el=$("weekly-"+id); if(el) el.focus();
 }
 
+/* ---------- free play stats ---------- */
+let statTimer = null;
+function renderStats(){
+  const sn = state.snacks||0, he = state.hearts||0;
+  $("snackStat").textContent = sn ? sn.toLocaleString()+(sn===1?" snack given":" snacks given") : "Feed as many as you like";
+  $("heartStat").textContent = he ? he.toLocaleString()+(he===1?" heart earned":" hearts earned") : "Cuddles, no goals";
+}
+function bumpStat(name){
+  state[name] = (state[name]||0) + 1;
+  renderStats();
+  if(!statTimer) statTimer = setTimeout(()=>{ statTimer = null; persist(); }, 1500);
+}
+function flushStats(){ if(statTimer){ clearTimeout(statTimer); statTimer = null; persist(); } }
+$("freeSnack").addEventListener("click", ()=>openGame("snack", "Free play", null));
+$("freePet").addEventListener("click", ()=>openGame("petfree", "Free play", null));
+
 /* ---------- mini game host ---------- */
 let gameCleanup = null, gameAfter = null, gameReturn = null;
 function openGame(id, taskName, onWin){
   const g = GAMES[id];
-  if(!g){ onWin(); if(gameAfter){ const a=gameAfter; gameAfter=null; a(); } toast(affirmation(id)); return; }
+  if(!g){ if(onWin) onWin(); if(gameAfter){ const a=gameAfter; gameAfter=null; a(); } toast(affirmation(id)); return; }
   gameReturn = document.activeElement; gameAfter = null;
+  document.querySelector(".game-sheet").classList.toggle("endless", !!g.endless);
   $("gameTask").textContent = taskName; $("gameTitle").textContent = g.title; $("gameHow").textContent = g.how;
   $("gameSay").textContent = ""; $("gameSay").className = "game-say"; $("gameWin").hidden = true;
   $("gMeter").style.width = "0"; $("gCount").textContent = "";
@@ -641,12 +700,14 @@ function openGame(id, taskName, onWin){
   FX.sfx("pop");
   let won = false;
   const api = {
-    progress(f, label){ $("gMeter").style.width = Math.round(Math.max(0,Math.min(1,f))*100)+"%"; if(label!=null) $("gCount").textContent = label; },
+    progress(f, label){ if(f!=null) $("gMeter").style.width = Math.round(Math.max(0,Math.min(1,f))*100)+"%"; if(label!=null) $("gCount").textContent = label; },
     say(text, tone){ const s=$("gameSay"); s.textContent = text||""; s.className = "game-say"+(tone?" "+tone:""); },
     fill,
+    stat: bumpStat,
+    cheer(kind){ const P = window.BUNNY_PRAISE||{}, pool = P.freeplay && P.freeplay[kind]; return pool && pool.length ? praiseFill(pick(pool)) : ""; },
     bunnyArt(){ return $("bunnyArt").content.querySelector("svg").cloneNode(true); },
     win(){
-      if(won) return; won = true;
+      if(won || !onWin) return; won = true;
       api.progress(1);
       onWin();
       FX.sfx("win"); FX.buzz([15,60,25]);
@@ -668,7 +729,7 @@ function openGame(id, taskName, onWin){
 function closeGame(){
   if($("game").hidden) return;
   if(gameCleanup){ try{ gameCleanup(); }catch(e){} gameCleanup = null; }
-  FX.pourStop();
+  FX.pourStop(); flushStats();
   $("game").hidden = true; document.body.style.overflow = "";
   const after = gameAfter; gameAfter = null;
   if(after) after(); else if(gameReturn && document.contains(gameReturn)) gameReturn.focus();
@@ -679,7 +740,7 @@ $("gameDone").addEventListener("click", closeGame);
 /* ---------- all done ---------- */
 function celebrate(){
   const P = window.BUNNY_PRAISE || {}, pool = (P.allDone && P.allDone.length) ? P.allDone : DONE_LINES;
-  let msg = fill(pick(pool));
+  let msg = praiseFill(pick(pool));
   const s = streak(); if(P.streak && P.streak[s]) msg += " " + fill(P.streak[s]);
   $("celText").textContent = msg; $("celebrate").hidden = false; $("celClose").focus();
   FX.sfx("win");
@@ -700,10 +761,10 @@ syncSoundBtn();
 /* ---------- settings ---------- */
 function fillSettings(force){
   const a = document.activeElement && document.activeElement.id;
-  for(const [id,f] of [["bunnyName","bunny"],["herName","her"],["notes","notes"]]) if(force || a!==id) $(id).value = state[f];
+  for(const [id,f] of [["bunnyName","bunny"],["herName","her"]]) if(force || a!==id) $(id).value = state[f];
 }
 let setTimer;
-for(const [id,field] of [["bunnyName","bunny"],["herName","her"],["notes","notes"]]){
+for(const [id,field] of [["bunnyName","bunny"],["herName","her"]]){
   $(id).addEventListener("input", e=>{ state[field]=e.target.value; render(); clearTimeout(setTimer); setTimer=setTimeout(persist,500); });
 }
 

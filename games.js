@@ -546,7 +546,191 @@ function nailsGame(stage, api){
   return () => stops.forEach(s=>s());
 }
 
+/* ======================= free play helpers ======================= */
+function onBunnyBody(art, e){
+  const r = art.getBoundingClientRect();
+  const x = (e.clientX-r.left)/r.width*200, y = (e.clientY-r.top)/r.height*175;
+  return ((x-116)/62)**2 + ((y-118)/46)**2 <= 1 || (x-72)**2 + (y-92)**2 <= 40*40 || (x>48 && x<96 && y>0 && y<70);
+}
+const SNACK_ICON = {
+  carrot:    svg('<path d="M14 54 L42 20 C46 15 53 21 49 26 Z" fill="#f08a3c"/><path d="M24 42 l4 3 M31 34 l4 3 M38 26 l3 3" stroke="#d06a22" stroke-width="2" stroke-linecap="round"/><path d="M45 21 C44 11 50 5 55 5 C53 10 53 15 47 22Z" fill="#6fbf73"/><path d="M47 23 C53 18 60 19 61 22 C57 25 52 25 47 23Z" fill="#4f9a57"/>'),
+  apple:     svg('<path d="M6 42 A26 26 0 0 1 58 42 Z" fill="#fff3d6"/><path d="M6 42 A26 26 0 0 1 58 42" fill="none" stroke="#e0464f" stroke-width="5"/><ellipse cx="26" cy="33" rx="2" ry="3.6" fill="#5a3320"/><ellipse cx="38" cy="33" rx="2" ry="3.6" fill="#5a3320"/>'),
+  strawberry:svg('<path d="M32 58 C16 46 12 30 18 22 C24 16 40 16 46 22 C52 30 48 46 32 58Z" fill="#e0464f"/><g fill="#ffe28a"><circle cx="26" cy="30" r="1.5"/><circle cx="36" cy="28" r="1.5"/><circle cx="30" cy="38" r="1.5"/><circle cx="40" cy="38" r="1.5"/><circle cx="24" cy="40" r="1.5"/><circle cx="33" cy="47" r="1.5"/></g><path d="M18 20 L26 16 L32 8 L38 16 L46 20 L36 22 L32 26 L28 22Z" fill="#5cae5f"/>'),
+  blueberry: svg('<circle cx="22" cy="38" r="12" fill="#4a5fb5"/><circle cx="42" cy="38" r="12" fill="#3d4f9e"/><circle cx="32" cy="22" r="12" fill="#5a70c8"/><path d="M29 15 l3 3 l3 -3" stroke="#2c3a73" stroke-width="2" fill="none"/>'),
+  banana:    svg('<circle cx="32" cy="32" r="22" fill="#fff1b8" stroke="#f1d27d" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="none" stroke="#e8cf8a" stroke-width="2"/><circle cx="32" cy="24" r="1.6" fill="#8d6a3a"/><circle cx="39" cy="35" r="1.6" fill="#8d6a3a"/><circle cx="25" cy="35" r="1.6" fill="#8d6a3a"/>'),
+  raspberry: svg('<g fill="#d8436b"><circle cx="24" cy="30" r="7"/><circle cx="40" cy="30" r="7"/><circle cx="32" cy="24" r="7"/><circle cx="28" cy="40" r="7"/><circle cx="38" cy="40" r="7"/><circle cx="32" cy="50" r="6"/></g><g fill="#f07a98"><circle cx="22" cy="28" r="2"/><circle cx="38" cy="28" r="2"/><circle cx="30" cy="38" r="2"/></g><path d="M26 16 L32 20 L38 16" stroke="#5cae5f" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+  pear:      svg('<path d="M32 10 C38 10 38 20 42 26 C52 36 48 58 32 58 C16 58 12 36 22 26 C26 20 26 10 32 10Z" fill="#cfdc6f"/><path d="M32 18 C36 18 36 26 39 30 C46 38 43 52 32 52 C21 52 18 38 25 30 C28 26 28 18 32 18Z" fill="#fbf6dc"/><path d="M32 10 V4" stroke="#7a5233" stroke-width="3" stroke-linecap="round"/>'),
+  pepper:    svg('<path d="M14 26 C14 14 50 14 50 26 C52 40 44 56 32 56 C20 56 12 40 14 26Z" fill="#e0464f"/><path d="M22 26 C22 20 42 20 42 26 C43 36 38 48 32 48 C26 48 21 36 22 26Z" fill="#ffd9d0"/><path d="M32 16 C32 10 36 8 38 8" stroke="#4f9a57" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+  peapod:    svg('<path d="M8 40 C16 22 46 16 58 22 C50 38 22 48 8 40Z" fill="#6fbf73"/><circle cx="22" cy="34" r="5" fill="#a8e08f"/><circle cx="33" cy="30" r="5" fill="#a8e08f"/><circle cx="44" cy="26" r="5" fill="#a8e08f"/><path d="M56 22 C58 16 62 16 62 16" stroke="#4f9a57" stroke-width="3" fill="none" stroke-linecap="round"/>')
+};
+const SNACKS = [
+  {name:"Carrot slice",    icon:SNACK_ICON.carrot,     colors:["#f08a3c","#f7b06e"]},
+  {name:"Apple slice",     icon:SNACK_ICON.apple,      colors:["#fff3d6","#e0464f"]},
+  {name:"Strawberry",      icon:SNACK_ICON.strawberry, colors:["#e0464f","#ff8a8f"]},
+  {name:"Blueberries",     icon:SNACK_ICON.blueberry,  colors:["#4a5fb5","#8ea0e8"]},
+  {name:"Banana slice",    icon:SNACK_ICON.banana,     colors:["#fff1b8","#f1d27d"]},
+  {name:"Raspberry",       icon:SNACK_ICON.raspberry,  colors:["#d8436b","#f07a98"]},
+  {name:"Pear slice",      icon:SNACK_ICON.pear,       colors:["#cfdc6f","#fbf6dc"]},
+  {name:"Bell pepper",     icon:SNACK_ICON.pepper,     colors:["#e0464f","#ffd9d0"]},
+  {name:"Pea pod",         icon:SNACK_ICON.peapod,     colors:["#6fbf73","#a8e08f"]},
+  {name:"Romaine",         icon:ICON.romaine,          colors:["#6fbf73","#8fd18a"]},
+  {name:"Cilantro",        icon:ICON.cilantro,         colors:["#4f9a57","#6fbf73"]},
+  {name:"Parsley",         icon:ICON.parsley,          colors:["#3f8a4a","#4f9a57"]},
+  {name:"Basil",           icon:ICON.basil,            colors:["#5cae5f","#6fbf73"]},
+  {name:"Mint",            icon:ICON.mint,             colors:["#7cc48c","#8fd18a"]},
+  {name:"Dandelion",       icon:ICON.dandelion,        colors:["#5cae5f","#f6c94c"]},
+  {name:"Bok choy",        icon:ICON.bokchoy,          colors:["#4f9a57","#eef6e4"]},
+  {name:"Hay cube",        icon:ICON.haycube,          colors:["#e3b64f","#f1d27d"]}
+];
+
+/* ======================= free play: endless snack bar ======================= */
+function snackGame(stage, api){
+  stage.classList.add("g-snack");
+  const wrap = h("div","snack-wrap"); stage.appendChild(wrap);
+  const art = api.bunnyArt(); art.setAttribute("class","bunny m3"); wrap.appendChild(art);
+  const crave = h("div","snack-crave"); wrap.appendChild(crave);
+  const tray = h("div","snack-tray"); stage.appendChild(tray);
+  let fav = null, eaten = 0, sinceCheer = 0;
+  const timers = [];
+  function newFav(){
+    fav = SNACKS[Math.floor(Math.random()*SNACKS.length)];
+    crave.innerHTML = '<span>Craving</span>' + fav.icon;
+    crave.setAttribute("aria-label", "Craving: "+fav.name);
+    crave.classList.remove("pop"); void crave.offsetWidth; crave.classList.add("pop");
+  }
+  function pickSnack(){
+    const onTray = [...tray.children].map(c=>c._s);
+    if(fav && !onTray.includes(fav) && Math.random()<.3) return fav;
+    const pool = SNACKS.filter(s=>!onTray.includes(s));
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function mouth(){ const r = art.getBoundingClientRect(); return {x:r.left + r.width*(40/200), y:r.top + r.height*(104/175), w:r.width}; }
+  function makeCard(){
+    const s = pickSnack();
+    const c = h("button","snack-card", s.icon + '<span></span>'); c.type = "button"; c._s = s;
+    c.querySelector("span").textContent = s.name; c.setAttribute("aria-label", "Feed "+s.name);
+    let sx=0, sy=0, moved=false, down=false;
+    c.addEventListener("pointerdown", e => { if(c._busy) return; down=true; moved=false; sx=e.clientX; sy=e.clientY; try{ c.setPointerCapture(e.pointerId); }catch(_){} c.classList.add("held"); });
+    c.addEventListener("pointermove", e => {
+      if(!down) return;
+      if(!moved && Math.hypot(e.clientX-sx, e.clientY-sy) > 8) moved = true;
+      if(moved) c.style.translate = (e.clientX-sx)+"px "+(e.clientY-sy)+"px";
+    });
+    const up = e => {
+      if(!down) return; down=false; c.classList.remove("held");
+      if(e.type==="pointercancel"){ c.style.translate = ""; return; }
+      if(!moved){ feed(c); return; }
+      const m = mouth();
+      if(Math.hypot(e.clientX-m.x, e.clientY-m.y) < m.w*.28) feed(c, true);
+      else c.style.translate = "";
+    };
+    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+    c.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); feed(c); } });
+    return c;
+  }
+  function feed(c, dropped){
+    if(c._busy) return; c._busy = true;
+    const s = c._s, sr = stage.getBoundingClientRect(), cr = c.getBoundingClientRect(), m = mouth();
+    const fly = h("div","snack-fly", s.icon);
+    fly.style.left = (cr.left-sr.left+cr.width/2-24)+"px"; fly.style.top = (cr.top-sr.top+cr.height/2-24)+"px";
+    if(dropped) fly.style.transition = "transform .18s ease-in, opacity .18s";
+    stage.appendChild(fly);
+    c.classList.add("gone");
+    FX.sfx("pop");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      fly.style.transform = "translate("+(m.x-cr.left-cr.width/2)+"px,"+(m.y-cr.top-cr.height/2)+"px) scale(.45) rotate("+rand(-30,30)+"deg)";
+      fly.style.opacity = ".6";
+    }));
+    timers.push(setTimeout(()=>{ fly.remove(); munch(s); }, dropped ? 180 : 380));
+    timers.push(setTimeout(()=>{ const n = makeCard(); n.classList.add("enter"); c.replaceWith(n); }, 520));
+  }
+  function munch(s){
+    const m = mouth();
+    art.classList.remove("munch"); void art.getBoundingClientRect(); art.classList.add("munch");
+    [0,130,260,390].forEach(d => timers.push(setTimeout(()=>FX.sfx("crunch"), d)));
+    [0,220,440].forEach(d => timers.push(setTimeout(()=>FX.burst(m.x-6, m.y+4, {type:"dust", colors:s.colors, count:5, speed:2.2, up:true, spread:2.4, gravity:.22, life:32, size:7}), d)));
+    FX.buzz(8);
+    eaten++; sinceCheer++;
+    api.stat("snacks");
+    api.progress(null, eaten === 1 ? "1 snack this visit" : eaten+" snacks this visit");
+    if(s===fav){
+      timers.push(setTimeout(()=>{
+        wrap.classList.remove("binky"); void wrap.offsetWidth; wrap.classList.add("binky");
+        FX.burst(m.x+20, m.y-30, {type:"heart", count:16, speed:4.5, up:true, size:10});
+        FX.sfx("chime");
+        api.say(api.fill("Favorite snack! {Bunny} did a happy binky!"), "ok");
+        sinceCheer = 0;
+      }, 450));
+      timers.push(setTimeout(newFav, 1600));
+    } else if(sinceCheer >= 4 && Math.random() < .55){
+      sinceCheer = 0;
+      timers.push(setTimeout(()=>{ FX.burst(m.x+20, m.y-20, {type:"heart", count:6, speed:2.6, up:true, size:8}); api.say(api.cheer("snack"), "ok"); }, 450));
+    }
+  }
+  newFav();
+  for(let i=0;i<5;i++){ const c = makeCard(); c.style.animationDelay = (i*60)+"ms"; tray.appendChild(c); }
+  api.progress(null, "Tap or drag a snack to feed");
+  return () => timers.forEach(clearTimeout);
+}
+
+/* ======================= free play: pet with a hand ======================= */
+const HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#f6d3b8" stroke="#c98f6e" stroke-width="2.2" stroke-linejoin="round"><rect x="14" y="28" width="9" height="27" rx="4.5"/><rect x="23" y="30" width="9" height="30" rx="4.5"/><rect x="32" y="30" width="9" height="29" rx="4.5"/><rect x="41" y="28" width="8.5" height="24" rx="4.25"/><path d="M12 12 C12 6 50 6 50 12 L50 36 C50 41 12 41 12 36 Z"/><path d="M50 18 C59 18 63 27 59 33 L51 39 Z"/></g><path d="M27 20 c-2 -3 -7 -1 -5 3 l5 5 l5 -5 c2 -4 -3 -6 -5 -3z" fill="#f29fb2"/></svg>';
+function petFreeGame(stage, api){
+  stage.classList.add("g-pet","g-petfree");
+  const wrap = h("div","pet-wrap"); stage.appendChild(wrap);
+  const art = api.bunnyArt(); art.setAttribute("class","bunny m2"); wrap.appendChild(art);
+  const purr = h("span","purr-text","tooth purr..."); wrap.appendChild(purr);
+  const hand = h("div","pet-hand", HAND); stage.appendChild(hand);
+  let down = false, last = null, dist = 0, stroke = 0, hearts = 0, idleT = null, sinceCheer = 0, purrT = 0;
+  function place(e){
+    const r = stage.getBoundingClientRect();
+    hand.style.left = (e.clientX-r.left)+"px"; hand.style.top = (e.clientY-r.top)+"px";
+  }
+  function settle(){
+    clearTimeout(idleT);
+    idleT = setTimeout(()=>{ art.classList.remove("content"); purr.classList.remove("show"); stroke = 0; }, 2600);
+  }
+  stage.addEventListener("pointerdown", e => {
+    down = true; last = {x:e.clientX, y:e.clientY};
+    try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+    place(e); hand.classList.add("on"); clearTimeout(idleT);
+  });
+  stage.addEventListener("pointermove", e => {
+    if(!down) return;
+    place(e);
+    const p = {x:e.clientX, y:e.clientY}, d = last ? Math.hypot(p.x-last.x, p.y-last.y) : 0;
+    last = p;
+    if(!onBunnyBody(art, e)){ hand.classList.remove("petting"); return; }
+    hand.classList.add("petting");
+    const w = wrap.getBoundingClientRect().width;
+    stroke += d; dist += d;
+    if(stroke > w*.7) art.classList.add("content");
+    if(dist > w*.95){
+      dist = 0; hearts++; sinceCheer++;
+      FX.burst(p.x, p.y-36, {type:"heart", count: 2 + Math.floor(Math.random()*2), speed:2, up:true, gravity:-.03, life:60, size:9});
+      FX.sfx("tick"); FX.buzz(6);
+      api.stat("hearts");
+      api.progress(null, hearts === 1 ? "1 heart" : hearts+" hearts");
+      const now = performance.now();
+      if(art.classList.contains("content") && now - purrT > 6000 && Math.random() < .5){
+        purrT = now; purr.classList.remove("show"); void purr.offsetWidth; purr.classList.add("show"); FX.sfx("purr");
+      }
+      if(sinceCheer >= 10 && Math.random() < .5){
+        sinceCheer = 0;
+        FX.burstAt(art, {type:"heart", count:14, speed:4, size:10});
+        api.say(api.cheer("pet"), "ok");
+      }
+    }
+  });
+  const end = () => { down = false; last = null; hand.classList.remove("on","petting"); settle(); };
+  stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+  api.progress(null, "Hold and drag to pet");
+  return () => clearTimeout(idleT);
+}
+
 window.BUNNY_GAMES = {
+  snack:  {title:"Snack bar",           how:"Tap a snack, or drag it to the bunny's mouth. Feed as many as you like! (In real life, fruit is a tiny treat.)", start:snackGame, endless:true},
+  petfree:{title:"Pet the bunny",       how:"Hold and drag over the bunny to pet it. No goals, just cuddles.", start:petFreeGame, endless:true},
   hay:    {title:"Fill the hay rack",   how:"Drag each tuft of hay into the rack.", start:hayGame},
   water:  {title:"Fresh water",         how:"Hold to pour. Let go when the water reaches the fill line.", start:waterGame},
   greens: {title:"Salad bar",           how:"Tap the greens that are safe for bunnies. Skip the rest!", start:pickGame({need:5, items:GREENS, particle:"leaf"})},
