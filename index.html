@@ -192,21 +192,38 @@ textarea{min-height:110px;resize:vertical}
     <path class="hayblade" d="M30 160 q6 -14 2 -26 M40 161 q-2 -12 6 -20 M168 160 q4 -12 -2 -22 M178 161 q-6 -10 2 -18"/>
     <g class="whole">
       <ellipse class="fur" cx="116" cy="118" rx="58" ry="42"/>
-      <circle class="fur" cx="170" cy="108" r="12"/>
-      <ellipse class="fur" cx="146" cy="153" rx="24" ry="8"/>
+      <path class="dutch" d="M122 77 C152 74 176 98 174 121 C172 146 150 160 124 158 C136 134 134 100 122 77Z"/>
+      <circle class="fur tail" cx="170" cy="108" r="12"/>
+      <ellipse class="fur foot" cx="146" cy="153" rx="24" ry="8"/>
       <g class="ears">
-        <ellipse class="fur" cx="62" cy="34" rx="11" ry="32" transform="rotate(-12 62 34)"/>
+        <ellipse class="fur ear-out" cx="62" cy="34" rx="11" ry="32" transform="rotate(-12 62 34)"/>
         <ellipse class="ear-in" cx="62" cy="36" rx="5" ry="22" transform="rotate(-12 62 36)"/>
-        <ellipse class="fur" cx="86" cy="32" rx="11" ry="32" transform="rotate(10 86 32)"/>
+        <ellipse class="fur ear-out" cx="86" cy="32" rx="11" ry="32" transform="rotate(10 86 32)"/>
         <ellipse class="ear-in" cx="86" cy="34" rx="5" ry="22" transform="rotate(10 86 34)"/>
       </g>
-      <circle class="fur" cx="72" cy="92" r="36"/>
+      <g class="mane">
+        <circle cx="50" cy="62" r="12"/><circle cx="70" cy="54" r="14"/><circle cx="90" cy="58" r="14"/>
+        <circle cx="104" cy="76" r="14"/><circle cx="108" cy="98" r="13"/><circle cx="100" cy="118" r="12"/><circle cx="84" cy="128" r="10"/>
+      </g>
+      <circle class="fur head" cx="72" cy="92" r="36"/>
+      <circle class="dutch" cx="72" cy="92" r="35"/>
+      <path class="blaze" d="M50 66 C60 74 62 94 50 118 C42 116 37 108 36 98 C36 86 42 72 50 66Z"/>
+      <g class="lop">
+        <ellipse class="fur ear-out" cx="90" cy="94" rx="12" ry="32" transform="rotate(-16 90 94)"/>
+        <path class="lop-line" d="M86 70 C90 88 92 104 92 120"/>
+      </g>
       <circle class="cheek" cx="58" cy="106" r="8"/>
+      <circle class="eye-ring" cx="60" cy="86" r="7.5"/>
       <circle class="eye" cx="60" cy="86" r="5"/>
       <circle class="shine" cx="61.8" cy="84" r="1.6"/>
       <path class="eye-closed" d="M54 86 q6 5 12 0"/>
+      <ellipse class="points" cx="45" cy="99" rx="8" ry="8"/>
       <ellipse class="nose" cx="39" cy="98" rx="4" ry="3"/>
-      <ellipse class="fur" cx="80" cy="152" rx="15" ry="7"/>
+      <ellipse class="fur foot" cx="80" cy="152" rx="15" ry="7"/>
+      <g class="crown" transform="rotate(-12 72 54)">
+        <path d="M57 60 L59 44 L66 52 L72 39 L78 52 L85 44 L87 60 Z"/>
+        <circle class="gem" cx="72" cy="50" r="2.6"/><circle class="gem" cx="62" cy="54" r="1.8"/><circle class="gem" cx="82" cy="54" r="1.8"/>
+      </g>
     </g>
     <path class="floaty" d="M150 40 c-4 -6 -12 -2 -8 4 l8 8 l8 -8 c4 -6 -4 -10 -8 -4z"/>
     <path class="floaty" d="M120 26 c-3 -5 -10 -2 -7 3 l7 7 l7 -7 c3 -5 -4 -8 -7 -3z"/>
@@ -238,6 +255,7 @@ textarea{min-height:110px;resize:vertical}
       <span class="date" id="dateLabel">Today</span>
       <span class="top-right">
         <span class="streak" title="Days in a row with everything done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 9 L5 21 C4 22 2 20 3 19 L15 9Z" fill="#f08a3c"/><path d="M14 10 C16 4 20 4 21 3 C20 5 20 8 14 10Z M14 10 C15 6 13 3 14 2 C16 4 16 7 14 10Z" fill="#6fbf73"/></svg><span id="streak">0 day streak</span></span>
+        <button class="style-btn" id="styleBtn" type="button" aria-label="Change the bunny's style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 C8 1 11 1 11 4 L11 9 M13 9 L13 4 C13 1 16 1 16 3" fill="none" stroke="var(--blush)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15" r="7" fill="var(--blush)"/><circle cx="9.5" cy="14" r="1.2" fill="var(--surface)"/><circle cx="14.5" cy="14" r="1.2" fill="var(--surface)"/></svg>Style</button>
         <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wav" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
       </span>
     </div>
@@ -311,6 +329,17 @@ textarea{min-height:110px;resize:vertical}
   </div>
 </div>
 
+<div id="skins" class="game" hidden>
+  <div class="game-sheet" role="dialog" aria-modal="true" aria-labelledby="skinsTitle">
+    <header class="game-head">
+      <div><span class="eyebrow">Bunny style</span><h2 id="skinsTitle">Pick a look</h2></div>
+      <button class="icon-btn" id="skinsClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="skin-grid" id="skinGrid"></div>
+    <button class="big-btn" id="skinsDone" type="button">Done</button>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"><span class="heart" aria-hidden="true">♥</span><span id="toastText"></span></div>
 <div id="celebrate" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="celTitle">
@@ -330,6 +359,18 @@ textarea{min-height:110px;resize:vertical}
 (function(){
 const CFG = window.BUNNY_CONFIG || {};
 const GAMES = window.BUNNY_GAMES || {};
+const SKINS = [
+  {id:"snowball", name:"Snowball", desc:"Classic fluffy white"},
+  {id:"cocoa",    name:"Cocoa",    desc:"Chocolate brown"},
+  {id:"smoky",    name:"Smoky",    desc:"Soft gray"},
+  {id:"ginger",   name:"Ginger",   desc:"Warm orange"},
+  {id:"oreo",     name:"Oreo",     desc:"Dutch markings"},
+  {id:"mochi",    name:"Mochi",    desc:"Himalayan, ruby eyes"},
+  {id:"biscuit",  name:"Biscuit",  desc:"Floppy lop ears"},
+  {id:"leo",      name:"Leo",      desc:"Lionhead mane"},
+  {id:"princess", name:"Princess", desc:"Comes with a crown"},
+  {id:"midnight", name:"Midnight", desc:"Glossy black"}
+];
 const FX = window.FX || { sfx(){}, burst(){}, burstAt(){}, buzz(){}, shake(){}, pourStop(){}, isMuted(){ return true; }, setMuted(){} };
 const DAILY = [
   {id:"hay",    name:"Fresh hay",       note:"A big fluffy pile. Hay is about 80% of a bunny's diet."},
@@ -402,13 +443,14 @@ const heroBunny = $("heroBunny").querySelector("svg");
 $("authBunny").querySelector("svg").setAttribute("class","bunny m3");
 
 /* ---------- state ---------- */
-function blank(){ return {bunny:CFG.bunnyName||"",her:CFG.herName||"",notes:"",days:{},weekly:{},updatedAt:0}; }
+function blank(){ return {bunny:CFG.bunnyName||"",her:CFG.herName||"",notes:"",skin:"snowball",days:{},weekly:{},updatedAt:0}; }
 function clean(s){
   const b = blank();
   if(!s || typeof s!=="object") return b;
   if(typeof s.bunny==="string") b.bunny = s.bunny.slice(0,30);
   if(typeof s.her==="string") b.her = s.her.slice(0,30);
   b.notes = typeof s.notes==="string" ? s.notes.slice(0,4000) : "";
+  b.skin = typeof s.skin==="string" && SKINS.some(k=>k.id===s.skin) ? s.skin : "snowball";
   b.snacks = Math.max(0, Math.floor(Number(s.snacks)||0));
   b.hearts = Math.max(0, Math.floor(Number(s.hearts)||0));
   if(s.days && typeof s.days==="object") for(const k in s.days){ if(/^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(s.days[k])) b.days[k]=s.days[k].filter(x=>typeof x==="string"); }
@@ -586,7 +628,7 @@ function render(){
   ][mood];
   $("meterFill").style.width = (frac*100)+"%";
   $("countLabel").textContent = n + " of " + total + " done today";
-  renderStats();
+  renderStats(); applySkin();
 
   const list = $("dailyList"); list.textContent = "";
   for(const t of DAILY){
@@ -705,7 +747,8 @@ function openGame(id, taskName, onWin){
     fill,
     stat: bumpStat,
     cheer(kind){ const P = window.BUNNY_PRAISE||{}, pool = P.freeplay && P.freeplay[kind]; return pool && pool.length ? praiseFill(pick(pool)) : ""; },
-    bunnyArt(){ return $("bunnyArt").content.querySelector("svg").cloneNode(true); },
+    bunnyArt(){ const s = $("bunnyArt").content.querySelector("svg").cloneNode(true); s.setAttribute("data-skin", state.skin||"snowball"); return s; },
+    skin: state.skin || "snowball",
     win(){
       if(won || !onWin) return; won = true;
       api.progress(1);
@@ -752,6 +795,52 @@ function closeCelebrate(){ $("celebrate").hidden=true; }
 $("celClose").addEventListener("click", closeCelebrate);
 $("celebrate").addEventListener("click", e=>{ if(e.target.id==="celebrate") closeCelebrate(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ if(!$("game").hidden) closeGame(); else closeCelebrate(); } });
+
+/* ---------- bunny styles ---------- */
+function applySkin(){
+  const sk = state.skin || "snowball";
+  document.querySelectorAll("svg.bunny, svg.bunny-face").forEach(s => { if(!s.closest(".skin-tile")) s.setAttribute("data-skin", sk); });
+}
+function buildSkinGrid(){
+  const grid = $("skinGrid"); grid.textContent = "";
+  for(const k of SKINS){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "skin-tile"; b.id = "skin-"+k.id;
+    b.setAttribute("aria-pressed", (state.skin||"snowball")===k.id);
+    const art = $("bunnyArt").content.querySelector("svg").cloneNode(true);
+    art.setAttribute("data-skin", k.id); art.setAttribute("class","bunny m2"); art.setAttribute("aria-hidden","true"); art.removeAttribute("role");
+    b.appendChild(art);
+    const n = document.createElement("span"); n.className = "sk-name"; n.textContent = k.name; b.appendChild(n);
+    const d = document.createElement("span"); d.className = "sk-desc"; d.textContent = k.desc; b.appendChild(d);
+    b.setAttribute("aria-label", k.name+": "+k.desc);
+    b.addEventListener("click", ()=>chooseSkin(k.id, b));
+    grid.appendChild(b);
+  }
+}
+function chooseSkin(id, tile){
+  if(state.skin === id){ FX.sfx("tick"); return; }
+  state.skin = id; persist(); applySkin();
+  document.querySelectorAll(".skin-tile").forEach(t => t.setAttribute("aria-pressed", t.id==="skin-"+id));
+  FX.sfx("chime"); FX.buzz(10);
+  FX.burstAt(tile, {type:"sparkle", count:14, speed:4});
+  const art = tile.querySelector(".whole"); if(art){ art.style.animation = "none"; void art.getBoundingClientRect(); art.style.animation = "binky .7s cubic-bezier(.3,.7,.4,1)"; }
+}
+let skinsReturn = null;
+function openSkins(){
+  skinsReturn = document.activeElement;
+  buildSkinGrid(); $("skins").hidden = false; document.body.style.overflow = "hidden"; FX.sfx("pop");
+  const cur = $("skin-"+(state.skin||"snowball")); if(cur) cur.focus();
+}
+function closeSkins(){
+  if($("skins").hidden) return;
+  $("skins").hidden = true; document.body.style.overflow = "";
+  binky();
+  if(skinsReturn && document.contains(skinsReturn)) skinsReturn.focus();
+}
+$("styleBtn").addEventListener("click", openSkins);
+$("skinsClose").addEventListener("click", closeSkins);
+$("skinsDone").addEventListener("click", closeSkins);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSkins(); });
 
 /* ---------- sound toggle ---------- */
 function syncSoundBtn(){ const on = !FX.isMuted(), b=$("soundBtn"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on?"Sound on":"Sound off"); }

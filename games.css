@@ -36,6 +36,56 @@
 .game-win .big-btn{animation:rise .5s .35s both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 
+/* ---------- bunny skins ----------
+   Every bunny drawing carries data-skin="<id>". Colors are variables; markings and extras are hidden
+   parts of the drawing that a skin switches on. */
+.bunny .tail{fill:var(--b-tail,var(--fur))}
+.bunny .foot{fill:var(--b-foot,var(--fur))}
+.bunny .ear-out,.bunny-face .ear-out{fill:var(--b-earout,var(--fur))}
+.bunny .mane{fill:var(--b-mane,var(--fur));stroke:var(--fur-shade);stroke-width:2}
+.bunny .dutch{fill:var(--b-patch,#2f2a29)}
+.bunny .blaze{fill:var(--b-blaze,#ffffff)}
+.bunny .points{fill:var(--b-points,#4a4040);opacity:.85}
+.eye-ring{fill:var(--b-eyering,#f4efe9)}
+.bunny .lop-line{fill:none;stroke:var(--fur-shade);stroke-width:2;stroke-linecap:round;opacity:.7}
+.crown path{fill:#f2c94c;stroke:#d39d1c;stroke-width:1.5;stroke-linejoin:round}
+.crown .gem{fill:#f29fb2}
+.bunny .mane,.bunny .lop,.bunny .dutch,.bunny .blaze,.bunny .points,.crown,.eye-ring,.bunny-face .face-lop{display:none}
+
+[data-skin="cocoa"]   {--fur:#8a5a3c;--fur-shade:#6b4329;--ear:#d9a08a;--eye:#1c1210}
+[data-skin="smoky"]   {--fur:#b3afab;--fur-shade:#8d8986;--ear:#e8bcc4;--eye:#2a2522}
+[data-skin="ginger"]  {--fur:#e9a35e;--fur-shade:#c98140;--ear:#f8c6b2;--eye:#2a1a12}
+[data-skin="oreo"]    {--fur:#ffffff;--fur-shade:#e3ddd6;--ear:#f2b3c0;--eye:#1a1414;--b-earout:#2f2a29;--b-tail:#2f2a29;--b-patch:#2f2a29}
+[data-skin="mochi"]   {--fur:#fbf8f3;--fur-shade:#e5ded4;--ear:#e6b9c1;--eye:#b8323f;--b-earout:#4a4040;--b-foot:#4a4040;--b-tail:#4a4040;--b-points:#4a4040}
+[data-skin="biscuit"] {--fur:#f2dfbf;--fur-shade:#d6be96;--ear:#f2c2b6;--eye:#2a1a12}
+[data-skin="leo"]     {--fur:#ead0a2;--fur-shade:#c9a46a;--ear:#f3c4b4;--eye:#2a1a12;--b-mane:#dcb67a}
+[data-skin="princess"]{--fur:#fff6f9;--fur-shade:#efd2dc;--ear:#f7b2c6;--eye:#2a2522}
+[data-skin="midnight"]{--fur:#3b3433;--fur-shade:#262120;--ear:#c98a96;--eye:#120e0e;--b-eyering:#6a5f5d}
+
+[data-skin="oreo"] .dutch,[data-skin="oreo"] .blaze,[data-skin="oreo"] .eye-ring{display:inline}
+[data-skin="mochi"] .points{display:inline}
+[data-skin="biscuit"] .ears,[data-skin="biscuit"] .face-ears{display:none}
+[data-skin="biscuit"] .lop,[data-skin="biscuit"] .face-lop{display:inline}
+[data-skin="leo"] .mane{display:inline}
+[data-skin="princess"] .crown{display:inline}
+[data-skin="midnight"] .eye-ring{display:inline}
+
+/* skin picker */
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;overflow:auto;padding:2px}
+.skin-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:18px;background:var(--surface-2);
+  padding:8px 6px 10px;cursor:pointer;transition:transform .15s,border-color .2s}
+.skin-tile:hover{border-color:var(--clover)}
+.skin-tile:hover .bunny .whole{animation:binky .7s cubic-bezier(.3,.7,.4,1)}
+.skin-tile .bunny{width:100%;height:auto;max-width:150px}
+.skin-tile .sk-name{font-family:var(--display);font-weight:800;font-size:1rem}
+.skin-tile .sk-desc{font-size:.74rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.25}
+.skin-tile[aria-pressed="true"]{border-color:var(--clover);background:var(--clover-soft)}
+.skin-tile[aria-pressed="true"]::after{content:"";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--clover) center/70% no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.style-btn{display:inline-flex;align-items:center;gap:5px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;
+  padding:0 12px 0 9px;font-weight:800;font-size:.85rem}
+.style-btn svg{width:18px;height:18px}
+
 /* ---------- shared bunny bits ---------- */
 .bunny .eye-closed{display:none;fill:none;stroke:var(--eye);stroke-width:3;stroke-linecap:round}
 .bunny.content .eye,.bunny.content .shine{display:none}

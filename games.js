@@ -17,7 +17,7 @@ function loop(fn){
 
 /* ======================= art ======================= */
 const TUFT = '<svg viewBox="0 0 60 40" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M6 32 C18 20 30 18 54 10" stroke="#c99a33" stroke-width="3"/><path d="M4 26 C20 22 34 26 56 22" stroke="#e3b64f" stroke-width="3"/><path d="M8 36 C22 28 38 30 52 30" stroke="#f1d27d" stroke-width="3"/><path d="M10 18 C24 20 36 12 50 6" stroke="#e3b64f" stroke-width="2.5"/><path d="M14 34 C26 24 40 18 48 16" stroke="#c99a33" stroke-width="2"/><path d="M12 28 C26 26 38 22 58 16" stroke="#f1d27d" stroke-width="2"/></g></svg>';
-const FACE = '<svg viewBox="0 0 80 84" aria-hidden="true"><ellipse class="fur" cx="27" cy="22" rx="8" ry="20"/><ellipse class="ear-in" cx="27" cy="24" rx="4" ry="13"/><ellipse class="fur" cx="53" cy="22" rx="8" ry="20"/><ellipse class="ear-in" cx="53" cy="24" rx="4" ry="13"/><circle class="fur" cx="40" cy="54" r="26"/><circle class="eye" cx="31" cy="50" r="3.6"/><circle class="eye" cx="49" cy="50" r="3.6"/><path class="eye-happy" d="M27 52 q4 -6 8 0 M45 52 q4 -6 8 0"/><ellipse class="nose" cx="40" cy="59" rx="3.5" ry="2.6"/><circle class="cheek-f" cx="26" cy="62" r="5"/><circle class="cheek-f" cx="54" cy="62" r="5"/></svg>';
+const FACE = '<svg class="bunny-face" viewBox="0 0 80 84" aria-hidden="true"><g class="face-ears"><ellipse class="fur ear-out" cx="27" cy="22" rx="8" ry="20"/><ellipse class="ear-in" cx="27" cy="24" rx="4" ry="13"/><ellipse class="fur ear-out" cx="53" cy="22" rx="8" ry="20"/><ellipse class="ear-in" cx="53" cy="24" rx="4" ry="13"/></g><circle class="fur" cx="40" cy="54" r="26"/><g class="face-lop"><ellipse class="fur ear-out" cx="15" cy="56" rx="8" ry="19" transform="rotate(14 15 56)"/><ellipse class="fur ear-out" cx="65" cy="56" rx="8" ry="19" transform="rotate(-14 65 56)"/></g><g class="crown" transform="translate(-32 -24)"><path d="M57 60 L59 44 L66 52 L72 39 L78 52 L85 44 L87 60 Z"/><circle class="gem" cx="72" cy="50" r="2.6"/></g><circle class="eye-ring" cx="31" cy="50" r="5.6"/><circle class="eye-ring" cx="49" cy="50" r="5.6"/><circle class="eye" cx="31" cy="50" r="3.6"/><circle class="eye" cx="49" cy="50" r="3.6"/><path class="eye-happy" d="M27 52 q4 -6 8 0 M45 52 q4 -6 8 0"/><ellipse class="nose" cx="40" cy="59" rx="3.5" ry="2.6"/><circle class="cheek-f" cx="26" cy="62" r="5"/><circle class="cheek-f" cx="54" cy="62" r="5"/></svg>';
 const PAW = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse class="pad" cx="32" cy="40" rx="13" ry="11"/><ellipse class="pad" cx="17" cy="24" rx="5.5" ry="7"/><ellipse class="pad" cx="27" cy="17" rx="5.5" ry="7"/><ellipse class="pad" cx="38" cy="17" rx="5.5" ry="7"/><ellipse class="pad" cx="48" cy="24" rx="5.5" ry="7"/></svg>';
 const svg = inner => '<svg viewBox="0 0 64 64" aria-hidden="true">' + inner + '</svg>';
 const ICON = {
@@ -363,6 +363,7 @@ function boopGame(stage, api){
   const holes = [];
   for(let i=0;i<6;i++){
     const hole = h("div","boop-hole", '<div class="boop-pit"></div><button class="boop-bun" type="button" tabindex="-1" aria-label="Boop the bunny">'+FACE+'</button><div class="boop-lip"></div>');
+    hole.querySelector("svg").setAttribute("data-skin", api.skin || "snowball");
     field.appendChild(hole); holes.push(hole);
   }
   const N = 6; let got = 0, cur = -1, hideT = null, nextT = null, alive = true;
