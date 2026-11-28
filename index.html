@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bunny Day</title>
+<meta name="description" content="A daily bunny care checklist that cheers you on.">
+<meta name="theme-color" content="#eef4ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath fill='%23f29fb2' d='M20 34 L4 18 C-3 10 5 -2 14 4 L20 9 L26 4 C35 -2 43 10 36 18 Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one narrow column like a phone app: bunny "burrow" hero, today's checklist, weekly care, 7-day hearts, names & notes */
+:root{
+  --bg:#eef4ea; --surface:#ffffff; --surface-2:#f6f9f3; --ink:#253328; --muted:#657564; --line:#d9e4d3;
+  --clover:#3f8250; --clover-soft:#dcefdc; --blush:#f29fb2; --blush-ink:#b23d5a; --blush-soft:#fde6ec;
+  --hay:#e3b64f; --hay-soft:#f8eccb;
+  --fur:#ffffff; --fur-shade:#e7e0d8; --ear:#f7c2cd; --eye:#2a2522;
+  --shadow:0 1px 2px rgba(37,51,40,.06), 0 8px 24px rgba(37,51,40,.07);
+  --display:"Sniglet","Nunito",ui-rounded,system-ui,sans-serif;
+  --body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121a15; --surface:#1b251e; --surface-2:#18211b; --ink:#e8f0e4; --muted:#9bad99; --line:#2c3a30;
+    --clover:#7cc48c; --clover-soft:#203527; --blush:#f2a7b8; --blush-ink:#f7bccb; --blush-soft:#3a2229;
+    --hay:#e8c162; --hay-soft:#352e1a;
+    --fur:#f3efe9; --fur-shade:#cbc3b9; --ear:#eeb0be; --eye:#1c1816;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.app{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--display);font-weight:800;margin:0;text-wrap:balance;letter-spacing:.005em}
+h2{font-size:1.2rem}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--clover);outline-offset:2px;border-radius:12px}
+
+/* Hero */
+.hero{background:linear-gradient(180deg,var(--clover-soft),var(--surface) 78%);border:1px solid var(--line);border-radius:28px;padding:20px 20px 18px;position:relative;overflow:hidden}
+.hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.date{font-weight:700;color:var(--muted);font-size:.9rem}
+.streak{display:inline-flex;align-items:center;gap:6px;background:var(--hay-soft);color:var(--ink);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums}
+.burrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
+.bunny-wrap{position:relative;max-width:100%}
+.bunny{width:100%;height:auto;display:block;overflow:visible}
+.mood h1{font-size:clamp(1.6rem,6vw,2.1rem);line-height:1.1}
+.mood p{margin:6px 0 0;color:var(--muted);font-weight:600}
+.meter{margin-top:14px;height:12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hay),var(--blush));border-radius:inherit;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.count{margin-top:6px;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+
+/* bunny parts */
+.fur{fill:var(--fur);stroke:var(--fur-shade);stroke-width:2}
+.ear-in{fill:var(--ear)}
+.eye{fill:var(--eye)} .shine{fill:#ffffff}
+.nose{fill:var(--blush)}
+.cheek{fill:var(--blush);opacity:.15;transition:opacity .4s}
+.ground{fill:var(--hay);opacity:.35}
+.hayblade{stroke:var(--hay);stroke-width:3;stroke-linecap:round;fill:none}
+.ears{transform-box:view-box;transform-origin:74px 64px;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.floaty{fill:var(--blush);opacity:0}
+.m0 .ears{transform:rotate(-48deg)} .m1 .ears{transform:rotate(-22deg)} .m2 .ears{transform:rotate(-4deg)} .m3 .ears{transform:rotate(4deg)}
+.m1 .cheek{opacity:.3} .m2 .cheek{opacity:.5} .m3 .cheek{opacity:.8}
+.m3 .floaty{animation:floatup 2.6s ease-in-out infinite}
+.m3 .floaty:nth-of-type(2){animation-delay:.9s} .m3 .floaty:nth-of-type(3){animation-delay:1.7s}
+@keyframes floatup{0%{opacity:0;transform:translateY(8px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}
+.binky .bunny .whole{animation:binky .7s cubic-bezier(.3,.7,.4,1)}
+.whole{transform-box:view-box;transform-origin:100px 150px}
+@keyframes binky{0%{transform:none}35%{transform:translateY(-26px) rotate(-8deg)}60%{transform:translateY(-18px) rotate(6deg)}100%{transform:none}}
+.burst{position:absolute;pointer-events:none;color:var(--blush);font-size:20px;line-height:1;animation:burst 1.1s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+
+/* Cards & lists */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.task{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;
+  transition:background .2s,border-color .2s,transform .12s;-webkit-tap-highlight-color:transparent}
+.task:hover{border-color:var(--clover)}
+button.task:active{transform:scale(.985)}
+.tick{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;background:var(--surface);transition:background .25s,border-color .25s}
+.tick svg{width:22px;height:22px;stroke:var(--surface);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .35s .05s}
+.task[aria-checked="true"]{background:var(--clover-soft);border-color:transparent}
+.task[aria-checked="true"] .tick{background:var(--clover);border-color:var(--clover)}
+.task[aria-checked="true"] .tick svg{stroke-dashoffset:0}
+.task[aria-checked="true"] .t-name{text-decoration:line-through;text-decoration-color:var(--clover);text-decoration-thickness:2px}
+.t-name{font-weight:800;display:block}
+.t-note{font-size:.86rem;color:var(--muted);display:block;line-height:1.35}
+
+.weekly .task{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.pill{font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill.due{background:var(--blush-soft);color:var(--blush-ink)}
+.pill.ok{background:var(--clover-soft);color:var(--clover)}
+.mini{margin-top:6px;border:1.5px solid var(--clover);color:var(--clover);background:transparent;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.82rem;cursor:pointer}
+.mini:hover{background:var(--clover-soft)}
+.w-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.day svg{width:100%;max-width:38px;height:auto;display:block;margin:0 auto}
+.day .h-fill{fill:var(--blush)} .day .h-line{fill:none;stroke:var(--blush);stroke-width:2}
+.day span{font-size:.75rem;font-weight:800;color:var(--muted)}
+.day.today span{color:var(--ink)}
+
+details summary{cursor:pointer;font-family:var(--display);font-weight:800;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:1.4rem;color:var(--muted)}
+details[open] summary::after{content:"–"}
+.fields{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+label{font-weight:800;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+label small{font-weight:600;color:var(--muted)}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.foot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.82rem;text-align:center}
+.linkish{background:none;border:0;padding:0;color:var(--clover);font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sync.err{color:var(--blush-ink);font-weight:700}
+
+/* Sign in */
+.auth{max-width:420px;margin:4vh auto 0;display:flex;flex-direction:column;gap:18px}
+.auth .bunny{max-width:220px;margin:0 auto}
+.auth h1{font-size:2.2rem;text-align:center}
+.auth .lead{text-align:center;color:var(--muted);font-weight:600;margin:-8px 0 0}
+.auth form{display:flex;flex-direction:column;gap:12px}
+.big-btn{background:var(--clover);color:var(--surface);border:0;border-radius:999px;padding:12px 24px;font-weight:800;cursor:pointer;font-size:1rem}
+.big-btn:disabled{opacity:.6;cursor:wait}
+.auth .msg{min-height:1.4em;margin:0;text-align:center;font-weight:700;font-size:.92rem}
+.auth .msg.err{color:var(--blush-ink)} .auth .msg.ok{color:var(--clover)}
+.auth .switch{text-align:center;font-size:.92rem;color:var(--muted);margin:0}
+.notice{background:var(--hay-soft);border-radius:14px;padding:10px 14px;font-size:.88rem;font-weight:600}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);
+  width:min(480px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 18px;
+  font-weight:700;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.3,1.4,.5,1);z-index:20}
+#toast.show{transform:translate(-50%,0)}
+#toast .heart{color:var(--blush);font-size:1.4rem;flex:none}
+
+/* Celebration */
+#celebrate{position:fixed;inset:0;background:rgba(18,26,21,.45);display:grid;place-items:center;z-index:30;padding:16px}
+#celebrate .box{background:var(--surface);border-radius:28px;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:var(--shadow);animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+#celebrate h2{font-size:1.9rem;color:var(--blush-ink)}
+#celebrate p{font-size:1.08rem;font-weight:600;margin:10px 0 18px}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media (max-width:380px){ .burrow{grid-template-columns:1fr} .burrow .bunny-wrap{max-width:240px;margin:0 auto} }
+</style>
+</head>
+<body>
+
+<template id="bunnyArt">
+  <svg class="bunny m0" viewBox="0 0 200 175" role="img" aria-label="A bunny">
+    <ellipse class="ground" cx="104" cy="160" rx="84" ry="10"/>
+    <path class="hayblade" d="M30 160 q6 -14 2 -26 M40 161 q-2 -12 6 -20 M168 160 q4 -12 -2 -22 M178 161 q-6 -10 2 -18"/>
+    <g class="whole">
+      <ellipse class="fur" cx="116" cy="118" rx="58" ry="42"/>
+      <circle class="fur" cx="170" cy="108" r="12"/>
+      <ellipse class="fur" cx="146" cy="153" rx="24" ry="8"/>
+      <g class="ears">
+        <ellipse class="fur" cx="62" cy="34" rx="11" ry="32" transform="rotate(-12 62 34)"/>
+        <ellipse class="ear-in" cx="62" cy="36" rx="5" ry="22" transform="rotate(-12 62 36)"/>
+        <ellipse class="fur" cx="86" cy="32" rx="11" ry="32" transform="rotate(10 86 32)"/>
+        <ellipse class="ear-in" cx="86" cy="34" rx="5" ry="22" transform="rotate(10 86 34)"/>
+      </g>
+      <circle class="fur" cx="72" cy="92" r="36"/>
+      <circle class="cheek" cx="58" cy="106" r="8"/>
+      <circle class="eye" cx="60" cy="86" r="5"/>
+      <circle class="shine" cx="61.8" cy="84" r="1.6"/>
+      <ellipse class="nose" cx="39" cy="98" rx="4" ry="3"/>
+      <ellipse class="fur" cx="80" cy="152" rx="15" ry="7"/>
+    </g>
+    <path class="floaty" d="M150 40 c-4 -6 -12 -2 -8 4 l8 8 l8 -8 c4 -6 -4 -10 -8 -4z"/>
+    <path class="floaty" d="M120 26 c-3 -5 -10 -2 -7 3 l7 7 l7 -7 c3 -5 -4 -8 -7 -3z"/>
+    <path class="floaty" d="M176 64 c-3 -5 -9 -2 -6 3 l6 6 l6 -6 c3 -5 -3 -8 -6 -3z"/>
+  </svg>
+</template>
+
+<!-- Sign in -->
+<main class="auth" id="authView" hidden>
+  <div class="bunny-wrap" id="authBunny"></div>
+  <h1>Bunny Day</h1>
+  <p class="lead" id="authLead">Sign in to pick up where you left off.</p>
+  <section class="card">
+    <form id="authForm" novalidate>
+      <label for="email">Email<input id="email" type="email" autocomplete="email" required></label>
+      <label for="password">Password<input id="password" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="big-btn" id="authSubmit" type="submit">Sign in</button>
+      <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <p class="switch"><span id="switchText">New here?</span> <button class="linkish" id="switchMode" type="button">Create an account</button></p>
+</main>
+
+<!-- App -->
+<main class="app" id="appView" hidden>
+  <p class="notice" id="localNotice" hidden>Not connected to the database yet, so progress only saves in this browser. Add your Supabase details to config.js.</p>
+  <section class="hero" id="hero" aria-labelledby="moodTitle">
+    <div class="hero-top">
+      <span class="date" id="dateLabel">Today</span>
+      <span class="streak" id="streak" title="Days in a row with everything done">0 day streak</span>
+    </div>
+    <div class="burrow">
+      <div class="bunny-wrap" id="heroBunny"></div>
+      <div class="mood">
+        <h1 id="moodTitle">Hello</h1>
+        <p id="moodLine"></p>
+      </div>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+    <div class="count" id="countLabel">0 of 8 done today</div>
+  </section>
+
+  <section class="card" aria-labelledby="todayTitle">
+    <div class="card-head"><h2 id="todayTitle">Today's care</h2><span class="eyebrow">Tap to tick</span></div>
+    <ul class="tasks" id="dailyList"></ul>
+  </section>
+
+  <section class="card weekly" aria-labelledby="weeklyTitle">
+    <div class="card-head"><h2 id="weeklyTitle">Every so often</h2><span class="eyebrow">Weekly &amp; monthly</span></div>
+    <ul class="tasks" id="weeklyList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="weekTitle">
+    <div class="card-head"><h2 id="weekTitle">This week</h2><span class="eyebrow">Full heart = all done</span></div>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="card">
+    <details id="settings">
+      <summary>Names &amp; love notes</summary>
+      <div class="fields">
+        <label for="bunnyName">Bunny's name<input id="bunnyName" maxlength="30" placeholder="e.g. Clover" autocomplete="off"></label>
+        <label for="herName">What should the notes call you?<input id="herName" maxlength="30" placeholder="e.g. babe, or your name" autocomplete="off"></label>
+        <label for="notes">Extra love notes <small>One per line. These get mixed in with the others when a task is ticked.</small>
+          <textarea id="notes" placeholder="Write a few of your own..."></textarea></label>
+      </div>
+    </details>
+  </section>
+  <p class="foot"><span class="sync" id="syncNote"></span><button class="linkish" id="signOut" type="button" hidden>Sign out</button></p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"><span class="heart" aria-hidden="true">♥</span><span id="toastText"></span></div>
+<div id="celebrate" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="celTitle">
+    <svg viewBox="0 0 40 36" width="56" height="50" aria-hidden="true"><path fill="var(--blush)" d="M20 34 L4 18 C-3 10 5 -2 14 4 L20 9 L26 4 C35 -2 43 10 36 18 Z"/></svg>
+    <h2 id="celTitle">All done!</h2>
+    <p id="celText"></p>
+    <button class="big-btn" id="celClose" type="button">Aww, thank you</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+const CFG = window.BUNNY_CONFIG || {};
+const DAILY = [
+  {id:"hay",    name:"Fresh hay",       note:"A big fluffy pile. Hay is about 80% of a bunny's diet."},
+  {id:"water",  name:"Clean water",     note:"Rinse the bowl or bottle and refill."},
+  {id:"greens", name:"Leafy greens",    note:"About 1 packed cup per 2 lb of bunny."},
+  {id:"pellets",name:"Pellets",         note:"A small measured scoop, roughly ¼ cup per 5 lb."},
+  {id:"litter", name:"Litter box tidy", note:"Spot clean and top up with fresh hay."},
+  {id:"play",   name:"Playtime",        note:"Out-of-pen time to run, sniff and binky."},
+  {id:"check",  name:"Health check",    note:"Eating, plenty of round poops, bright eyes, clean nose."},
+  {id:"love",   name:"Cuddles & pets",  note:"Gentle forehead and cheek rubs."}
+];
+const WEEKLY = [
+  {id:"brush", name:"Brushing",          every:7,  note:"Extra often during a shed."},
+  {id:"deep",  name:"Deep clean the pen",every:7,  note:"Wash the litter box, swap bedding."},
+  {id:"toys",  name:"New chew toy",      every:7,  note:"Willow, apple sticks or cardboard keep teeth healthy."},
+  {id:"nails", name:"Nail trim",         every:42, note:"Every 4 to 6 weeks."}
+];
+const TASK_LINES = {
+  hay:["Fresh hay, happy tummy. Great call.","{Bunny} is munching away because of you."],
+  water:["Clean water every day. You're so thorough.","Little things like fresh water show how much you care."],
+  greens:["Salad service! {Bunny} thinks you're the best chef alive."],
+  pellets:["Measured and everything. You really know your stuff."],
+  litter:["Nobody claps for litter duty, so I will. Thank you."],
+  play:["{Bunny} got to run around and be silly. You made that happen."],
+  check:["Paying attention like that keeps {bunny} healthy. Smart and sweet.","You notice the little things. That's a gift."],
+  love:["{Bunny} feels so safe with you. So do I."],
+  brush:["All that fluff, handled. You're so patient."],
+  deep:["A clean home for {bunny}. That was a lot of work and you did it."],
+  toys:["New toy! You just made {bunny}'s whole week."],
+  nails:["Nail trims are hard and you did it anyway. So proud of you."]
+};
+const LINES = [
+  "Look at you, taking such good care of {bunny}.",
+  "{Bunny} is so lucky to have you.",
+  "You're a natural at this, {her}.",
+  "That was kind and gentle, just like you.",
+  "You're doing a really good job. I mean it.",
+  "Your patience is one of my favorite things about you.",
+  "Somewhere, a bunny is doing a happy little hop because of you.",
+  "You show up every day. That matters so much.",
+  "Caring for someone this well says a lot about your heart.",
+  "Proud of you, {her}. For this and a hundred other things.",
+  "Best bunny mom around. It's not even close.",
+  "Gold star. Actually, make that a whole carrot.",
+  "You're consistent, thoughtful and kind. That's rare.",
+  "Every pile of hay is a little love letter.",
+  "{Bunny} trusts you completely. You earned that.",
+  "You're so good at making others feel safe.",
+  "You remembered. You always do.",
+  "Being this caring looks good on you.",
+  "You make everyone around you happier. Bunnies included.",
+  "Small things done with love add up. You're proof."
+];
+const DONE_LINES = [
+  "Every single thing, done. {Bunny} is one spoiled bunny, and you're amazing, {her}.",
+  "All finished for today. You took care of {bunny}, so take a second to be proud of yourself.",
+  "A whole day of care, done with love. You're incredible at this, {her}.",
+  "Done and done. If {bunny} could talk, it would say thank you. I'll say it for both of us."
+];
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const keyOf = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayKey = () => keyOf(new Date());
+const daysAgo = k => { const [y,m,d]=k.split("-").map(Number); const t=new Date(); t.setHours(0,0,0,0); return Math.round((t-new Date(y,m-1,d))/864e5); };
+
+/* bunny art in both places */
+for(const slot of ["heroBunny","authBunny"]) $(slot).appendChild($("bunnyArt").content.cloneNode(true));
+const heroBunny = $("heroBunny").querySelector("svg");
+$("authBunny").querySelector("svg").setAttribute("class","bunny m3");
+
+/* ---------- state ---------- */
+function blank(){ return {bunny:CFG.bunnyName||"",her:CFG.herName||"",notes:"",days:{},weekly:{},updatedAt:0}; }
+function clean(s){
+  const b = blank();
+  if(!s || typeof s!=="object") return b;
+  if(typeof s.bunny==="string") b.bunny = s.bunny.slice(0,30);
+  if(typeof s.her==="string") b.her = s.her.slice(0,30);
+  b.notes = typeof s.notes==="string" ? s.notes.slice(0,4000) : "";
+  if(s.days && typeof s.days==="object") for(const k in s.days){ if(/^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(s.days[k])) b.days[k]=s.days[k].filter(x=>typeof x==="string"); }
+  if(s.weekly && typeof s.weekly==="object") for(const k in s.weekly){ const w=s.weekly[k]; if(w && typeof w==="object") b.weekly[k]={last:typeof w.last==="string"?w.last:null, prev:typeof w.prev==="string"?w.prev:null}; }
+  b.updatedAt = Number(s.updatedAt)||0;
+  return b;
+}
+let state = blank();
+let localKey = "bunny-day:guest";
+function readLocal(){ try{ return clean(JSON.parse(localStorage.getItem(localKey))); }catch(e){ return blank(); } }
+function writeLocal(){ try{ localStorage.setItem(localKey, JSON.stringify(state)); }catch(e){} }
+
+/* ---------- Supabase ---------- */
+const configured = typeof CFG.supabaseUrl==="string" && /^https:\/\//.test(CFG.supabaseUrl) && CFG.supabaseAnonKey && !/YOUR_/.test(CFG.supabaseAnonKey);
+const sb = configured && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+let userId = null, saveTimer = null, saving = Promise.resolve(), dirty = false;
+
+function setSync(text, err){ const s=$("syncNote"); s.textContent=text; s.classList.toggle("err", !!err); }
+
+function persist(){
+  state.updatedAt = Date.now();
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-120); const ck = keyOf(cutoff);
+  for(const k in state.days) if(k < ck) delete state.days[k];
+  writeLocal();
+  if(sb && userId){ dirty = true; setSync("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(pushRemote, 600); }
+}
+function pushRemote(){
+  if(!sb || !userId) return saving;
+  const body = JSON.parse(JSON.stringify(state)), uid = userId;
+  dirty = false;
+  saving = saving.then(async ()=>{
+    const { error } = await sb.from("bunny_progress").upsert({ user_id: uid, data: body, updated_at: new Date().toISOString() });
+    if(error){ dirty = true; setSync("Couldn't save just now. It'll try again when you're back online.", true); }
+    else if(!dirty){ setSync("All saved ♥"); }
+  }).catch(()=>{ dirty = true; setSync("Couldn't save just now. It'll try again when you're back online.", true); });
+  return saving;
+}
+async function pullRemote(){
+  if(!sb || !userId) return;
+  const { data, error } = await sb.from("bunny_progress").select("data").eq("user_id", userId).maybeSingle();
+  if(error){ setSync("Couldn't load your saved progress. Showing what's on this device.", true); return; }
+  if(data && data.data){
+    const remote = clean(data.data);
+    if(remote.updatedAt >= state.updatedAt){ state = remote; writeLocal(); render(); fillSettings(true); setSync("All saved ♥"); }
+    else pushRemote();
+  } else if(state.updatedAt){ pushRemote(); }
+  else setSync("All saved ♥");
+}
+
+/* ---------- views ---------- */
+function showApp(){
+  $("authView").hidden = true; $("appView").hidden = false;
+  state = readLocal();
+  if(!state.bunny && !state.updatedAt) $("settings").open = true;
+  fillSettings(true); render();
+}
+function showAuth(){ $("appView").hidden = true; $("authView").hidden = false; $("authMsg").textContent=""; }
+
+async function start(){
+  if(!sb){
+    localKey = "bunny-day:guest";
+    $("localNotice").hidden = false; setSync("Saved in this browser.");
+    showApp(); return;
+  }
+  sb.auth.onAuthStateChange((event, session)=>{
+    if(event==="SIGNED_OUT"){ userId=null; showAuth(); }
+    else if(session && session.user && session.user.id!==userId){ enter(session.user.id); }
+  });
+  const { data } = await sb.auth.getSession();
+  if(data && data.session) enter(data.session.user.id); else showAuth();
+}
+function enter(id){
+  userId = id; localKey = "bunny-day:"+id;
+  $("signOut").hidden = false; setSync("Loading…");
+  showApp(); pullRemote();
+}
+
+/* ---------- sign in / sign up ---------- */
+let mode = "in";
+function setMode(m){
+  mode = m;
+  $("authSubmit").textContent = m==="in" ? "Sign in" : "Create account";
+  $("authLead").textContent = m==="in" ? "Sign in to pick up where you left off." : "Make an account so your bunny's care log follows you everywhere.";
+  $("switchText").textContent = m==="in" ? "New here?" : "Already have an account?";
+  $("switchMode").textContent = m==="in" ? "Create an account" : "Sign in";
+  $("password").setAttribute("autocomplete", m==="in" ? "current-password" : "new-password");
+  $("authMsg").textContent = "";
+}
+$("switchMode").addEventListener("click", ()=>setMode(mode==="in"?"up":"in"));
+$("authForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("password").value, msg = $("authMsg");
+  msg.className = "msg err";
+  if(!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent = "Enter your email address."; $("email").focus(); return; }
+  if(password.length < 6){ msg.textContent = "Passwords need at least 6 characters."; $("password").focus(); return; }
+  $("authSubmit").disabled = true; msg.textContent = "";
+  try{
+    if(mode==="in"){
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) msg.textContent = /confirm/i.test(error.message) ? "Confirm your email first. Check your inbox for the link." : "That email and password don't match. Try again?";
+    } else {
+      const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin + location.pathname } });
+      if(error) msg.textContent = error.message;
+      else if(!data.session){ msg.className="msg ok"; msg.textContent = "Almost there! Tap the link in the email we just sent, then sign in."; setMode("in"); msg.className="msg ok"; msg.textContent="Almost there! Tap the link in the email we just sent, then sign in."; }
+    }
+  }catch(err){ msg.textContent = "Couldn't reach the server. Check your connection and try again."; }
+  $("authSubmit").disabled = false;
+});
+$("signOut").addEventListener("click", async ()=>{ if(dirty){ clearTimeout(saveTimer); await pushRemote(); } await sb.auth.signOut(); });
+
+/* ---------- text helpers ---------- */
+function fill(t){
+  const b = state.bunny.trim(), h = state.her.trim() || "love";
+  return t.replace(/\{Bunny\}/g, b || "Your bunny").replace(/\{bunny\}/g, b || "your bunny").replace(/\{her\}/g, h);
+}
+const recent = [];
+function pick(pool){
+  const options = pool.filter(x=>!recent.includes(x)), from = options.length ? options : pool;
+  const choice = from[Math.floor(Math.random()*from.length)];
+  recent.push(choice); if(recent.length>8) recent.shift();
+  return choice;
+}
+function affirmation(taskId){
+  const own = (Array.isArray(CFG.loveNotes)?CFG.loveNotes:[]).concat(state.notes.split("\n")).map(s=>String(s).trim()).filter(Boolean);
+  const r = Math.random();
+  if(own.length && r < .4) return fill(pick(own));
+  if(TASK_LINES[taskId] && r < .7) return fill(pick(TASK_LINES[taskId]));
+  return fill(pick(LINES));
+}
+
+/* ---------- render ---------- */
+const doneOn = k => (state.days[k]||[]).filter(id=>DAILY.some(t=>t.id===id));
+const isFull = k => doneOn(k).length === DAILY.length;
+function streak(){
+  const d = new Date(); let n = 0;
+  if(!isFull(keyOf(d))) d.setDate(d.getDate()-1);
+  while(isFull(keyOf(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function render(){
+  const now = new Date(), done = doneOn(todayKey()), n = done.length, total = DAILY.length, frac = n/total;
+  $("dateLabel").textContent = now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  const s = streak(); $("streak").textContent = "🥕 " + s + " day streak";
+  const name = state.bunny.trim();
+  const mood = n===0?0 : frac<.5?1 : frac<1?2 : 3;
+  heroBunny.setAttribute("class","bunny m"+mood);
+  heroBunny.setAttribute("aria-label", (name||"Your bunny") + [" is waiting for you"," is getting comfy"," is happy"," is doing binkies"][mood]);
+  const hr = now.getHours(), greet = hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+  $("moodTitle").textContent = [greet, "Off to a great start", "Happy bunny", "Binky mode!"][mood];
+  $("moodLine").textContent = [
+    fill(hr<11 ? "{Bunny} is waiting for some breakfast." : hr<18 ? "{Bunny} is ready for some attention." : "{Bunny} is waiting for evening snacks."),
+    fill("{Bunny} is getting comfy. Keep going!"),
+    fill("{Bunny}'s ears are up. Almost there."),
+    fill("Everything's done. {Bunny} is the happiest bunny in the world.")
+  ][mood];
+  $("meterFill").style.width = (frac*100)+"%";
+  $("countLabel").textContent = n + " of " + total + " done today";
+
+  const list = $("dailyList"); list.textContent = "";
+  for(const t of DAILY){
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type="button"; b.className="task"; b.id="task-"+t.id; b.setAttribute("role","checkbox"); b.setAttribute("aria-checked", done.includes(t.id));
+    b.innerHTML = '<span class="tick">'+CHECK+'</span><span><span class="t-name"></span><span class="t-note"></span></span>';
+    b.querySelector(".t-name").textContent=t.name; b.querySelector(".t-note").textContent=t.note;
+    b.addEventListener("click", ()=>toggleDaily(t.id));
+    li.appendChild(b); list.appendChild(li);
+  }
+
+  const wl = $("weeklyList"); wl.textContent="";
+  for(const t of WEEKLY){
+    const w = state.weekly[t.id]||{}, ago = w.last ? daysAgo(w.last) : null, due = ago===null || ago>=t.every;
+    const li = document.createElement("li"), row = document.createElement("div"); row.className="task";
+    row.innerHTML = '<span><span class="t-name"></span><span class="t-note"></span></span><span class="w-right"><span class="pill"></span><button type="button" class="mini"></button></span>';
+    row.querySelector(".t-name").textContent=t.name; row.querySelector(".t-note").textContent=t.note;
+    const pill=row.querySelector(".pill"); pill.className="pill "+(due?"due":"ok");
+    pill.textContent = ago===null ? "Not yet" : ago===0 ? "Done today" : due ? "Due now" : "Done "+ago+(ago===1?" day ago":" days ago");
+    const btn=row.querySelector(".mini"); btn.id="weekly-"+t.id; btn.textContent = ago===0 ? "Undo" : "Did it";
+    btn.addEventListener("click", ()=>toggleWeekly(t.id));
+    li.appendChild(row); wl.appendChild(li);
+  }
+
+  const week = $("week"); week.textContent="";
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const c = doneOn(keyOf(d)).length/total, el = document.createElement("div");
+    el.className="day"+(i===0?" today":"");
+    el.title = d.toLocaleDateString(undefined,{weekday:"long"})+": "+Math.round(c*total)+" of "+total;
+    el.innerHTML = '<svg viewBox="0 0 40 36" aria-hidden="true"><path class="h-fill" fill-opacity="'+(c===1?1:c*.55)+'" d="M20 33 L5 18 C-1 11 6 0 14 5 L20 10 L26 5 C34 0 41 11 35 18 Z"/><path class="h-line" d="M20 33 L5 18 C-1 11 6 0 14 5 L20 10 L26 5 C34 0 41 11 35 18 Z"/></svg><span></span>';
+    el.querySelector("span").textContent = d.toLocaleDateString(undefined,{weekday:"narrow"});
+    week.appendChild(el);
+  }
+}
+
+/* ---------- interactions ---------- */
+let toastTimer;
+function toast(msg){
+  $("toastText").textContent = msg;
+  const t=$("toast"); t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), 3800);
+}
+function binky(){
+  const hero=$("hero"); hero.classList.remove("binky"); void hero.offsetWidth; hero.classList.add("binky");
+  const wrap=$("heroBunny");
+  for(let i=0;i<6;i++){
+    const h=document.createElement("span"); h.className="burst"; h.textContent="♥"; h.setAttribute("aria-hidden","true");
+    h.style.left=(35+Math.random()*30)+"%"; h.style.top=(30+Math.random()*20)+"%";
+    h.style.setProperty("--dx",(Math.random()*80-40)+"px"); h.style.setProperty("--dy",(-40-Math.random()*50)+"px");
+    wrap.appendChild(h); setTimeout(()=>h.remove(),1200);
+  }
+}
+function toggleDaily(id){
+  const k=todayKey(), arr=(state.days[k]||[]).slice(), i=arr.indexOf(id), wasFull=isFull(k);
+  if(i>=0) arr.splice(i,1); else arr.push(id);
+  state.days[k]=arr; persist(); render();
+  const el = $("task-"+id); if(el) el.focus();
+  if(i<0){
+    binky();
+    if(!wasFull && isFull(k)){ clearTimeout(toastTimer); $("toast").classList.remove("show"); celebrate(); }
+    else toast(affirmation(id));
+  }
+}
+function toggleWeekly(id){
+  const k=todayKey(), w=state.weekly[id]||{last:null,prev:null};
+  if(w.last===k){ state.weekly[id]={last:w.prev,prev:null}; persist(); render(); }
+  else { state.weekly[id]={last:k,prev:w.last}; persist(); render(); binky(); toast(affirmation(id)); }
+  const el = $("weekly-"+id); if(el) el.focus();
+}
+function celebrate(){ $("celText").textContent = fill(pick(DONE_LINES)); $("celebrate").hidden=false; $("celClose").focus(); }
+function closeCelebrate(){ $("celebrate").hidden=true; }
+$("celClose").addEventListener("click", closeCelebrate);
+$("celebrate").addEventListener("click", e=>{ if(e.target.id==="celebrate") closeCelebrate(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeCelebrate(); });
+
+/* ---------- settings ---------- */
+function fillSettings(force){
+  const a = document.activeElement && document.activeElement.id;
+  for(const [id,f] of [["bunnyName","bunny"],["herName","her"],["notes","notes"]]) if(force || a!==id) $(id).value = state[f];
+}
+let setTimer;
+for(const [id,field] of [["bunnyName","bunny"],["herName","her"],["notes","notes"]]){
+  $(id).addEventListener("input", e=>{ state[field]=e.target.value; render(); clearTimeout(setTimer); setTimer=setTimeout(persist,500); });
+}
+
+/* ---------- keep fresh ---------- */
+let lastKey = todayKey();
+setInterval(()=>{ if(todayKey()!==lastKey){ lastKey=todayKey(); if(!$("appView").hidden) render(); } }, 30000);
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ if(dirty){ clearTimeout(saveTimer); pushRemote(); } return; }
+  if($("appView").hidden) return;
+  render();
+  if(dirty) pushRemote(); else pullRemote();
+});
+window.addEventListener("online", ()=>{ if(dirty) pushRemote(); });
+
+start();
+})();
+</script>
+</body>
+</html>
