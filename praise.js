@@ -134,7 +134,7 @@ window.BUNNY_PRAISE = {
       "{Bunny} is melting into a happy little loaf.",
       "You have the gentlest hands, {her}.",
       "{Bunny} feels so loved right now. You're so sweet.",
-      "Tooth purrs! That means pure happiness, {her}.",
+      "Purrs! That means pure happiness, {her}.",
       "Nobody gives pets like you do.",
       "{Bunny} never wants you to stop, and honestly, neither would I, {her}."
     ]
