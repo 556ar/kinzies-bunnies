@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="games.css">
 <style>
 /* Layout: one narrow column like a phone app: bunny "burrow" hero, today's checklist, weekly care, 7-day hearts, names & notes */
 :root{
@@ -49,6 +50,19 @@ button{font:inherit;color:inherit}
 .hero{background:linear-gradient(180deg,var(--clover-soft),var(--surface) 78%);border:1px solid var(--line);border-radius:28px;padding:20px 20px 18px;position:relative;overflow:hidden}
 .hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .date{font-weight:700;color:var(--muted);font-size:.9rem}
+.top-right{display:inline-flex;align-items:center;gap:8px}
+.streak svg{width:16px;height:16px}
+.sound-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
+.sound-btn svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sound-btn .spk{fill:var(--ink)}
+.sound-btn .off{display:none}
+.sound-btn[aria-pressed="false"] .wav{display:none}
+.sound-btn[aria-pressed="false"] .off{display:inline}
+.task .go{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:800;color:var(--clover);background:var(--clover-soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.task .go svg{width:12px;height:12px;fill:currentColor}
+.task.daily{grid-template-columns:44px minmax(0,1fr) auto}
+.task.daily[aria-checked="true"]{cursor:default}
+.undo{border:0;background:none;color:var(--muted);font-weight:800;font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px}
 .streak{display:inline-flex;align-items:center;gap:6px;background:var(--hay-soft);color:var(--ink);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums}
 .burrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
 .bunny-wrap{position:relative;max-width:100%}
@@ -178,6 +192,7 @@ textarea{min-height:110px;resize:vertical}
       <circle class="cheek" cx="58" cy="106" r="8"/>
       <circle class="eye" cx="60" cy="86" r="5"/>
       <circle class="shine" cx="61.8" cy="84" r="1.6"/>
+      <path class="eye-closed" d="M54 86 q6 5 12 0"/>
       <ellipse class="nose" cx="39" cy="98" rx="4" ry="3"/>
       <ellipse class="fur" cx="80" cy="152" rx="15" ry="7"/>
     </g>
@@ -209,7 +224,10 @@ textarea{min-height:110px;resize:vertical}
   <section class="hero" id="hero" aria-labelledby="moodTitle">
     <div class="hero-top">
       <span class="date" id="dateLabel">Today</span>
-      <span class="streak" id="streak" title="Days in a row with everything done">0 day streak</span>
+      <span class="top-right">
+        <span class="streak" title="Days in a row with everything done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 9 L5 21 C4 22 2 20 3 19 L15 9Z" fill="#f08a3c"/><path d="M14 10 C16 4 20 4 21 3 C20 5 20 8 14 10Z M14 10 C15 6 13 3 14 2 C16 4 16 7 14 10Z" fill="#6fbf73"/></svg><span id="streak">0 day streak</span></span>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wav" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+      </span>
     </div>
     <div class="burrow">
       <div class="bunny-wrap" id="heroBunny"></div>
@@ -223,7 +241,7 @@ textarea{min-height:110px;resize:vertical}
   </section>
 
   <section class="card" aria-labelledby="todayTitle">
-    <div class="card-head"><h2 id="todayTitle">Today's care</h2><span class="eyebrow">Tap to tick</span></div>
+    <div class="card-head"><h2 id="todayTitle">Today's care</h2><span class="eyebrow">Play to tick off</span></div>
     <ul class="tasks" id="dailyList"></ul>
   </section>
 
@@ -251,6 +269,24 @@ textarea{min-height:110px;resize:vertical}
   <p class="foot"><span class="sync" id="syncNote"></span><button class="linkish" id="signOut" type="button" hidden>Sign out</button></p>
 </main>
 
+<div id="game" class="game" hidden>
+  <div class="game-sheet" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <header class="game-head">
+      <div><span class="eyebrow" id="gameTask">Task</span><h2 id="gameTitle">Game</h2></div>
+      <button class="icon-btn" id="gameClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <p class="game-how" id="gameHow"></p>
+    <div class="stage" id="stage"></div>
+    <p class="game-say" id="gameSay" aria-live="polite"></p>
+    <div class="game-foot"><div class="g-meter"><i id="gMeter"></i></div><span id="gCount"></span></div>
+    <div class="game-win" id="gameWin" hidden>
+      <div class="stamp">Done!</div>
+      <p id="gamePraise"></p>
+      <button class="big-btn" id="gameDone" type="button">Yay!</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"><span class="heart" aria-hidden="true">♥</span><span id="toastText"></span></div>
 <div id="celebrate" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="celTitle">
@@ -262,10 +298,15 @@ textarea{min-height:110px;resize:vertical}
 </div>
 
 <script src="config.js"></script>
+<script src="praise.js"></script>
+<script src="fx.js"></script>
+<script src="games.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
 const CFG = window.BUNNY_CONFIG || {};
+const GAMES = window.BUNNY_GAMES || {};
+const FX = window.FX || { sfx(){}, burst(){}, burstAt(){}, buzz(){}, shake(){}, pourStop(){}, isMuted(){ return true; }, setMuted(){} };
 const DAILY = [
   {id:"hay",    name:"Fresh hay",       note:"A big fluffy pile. Hay is about 80% of a bunny's diet."},
   {id:"water",  name:"Clean water",     note:"Rinse the bowl or bottle and refill."},
@@ -465,11 +506,14 @@ function pick(pool){
   return choice;
 }
 function affirmation(taskId){
+  const P = window.BUNNY_PRAISE || {};
   const own = (Array.isArray(CFG.loveNotes)?CFG.loveNotes:[]).concat(state.notes.split("\n")).map(s=>String(s).trim()).filter(Boolean);
+  const taskPool = (P.tasks && P.tasks[taskId] && P.tasks[taskId].length) ? P.tasks[taskId] : (TASK_LINES[taskId] || []);
+  const general = (P.general && P.general.length) ? P.general : LINES;
   const r = Math.random();
-  if(own.length && r < .4) return fill(pick(own));
-  if(TASK_LINES[taskId] && r < .7) return fill(pick(TASK_LINES[taskId]));
-  return fill(pick(LINES));
+  if(own.length && r < .3) return fill(pick(own));
+  if(taskPool.length && r < .78) return fill(pick(taskPool));
+  return fill(pick(general));
 }
 
 /* ---------- render ---------- */
@@ -486,7 +530,7 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 
 function render(){
   const now = new Date(), done = doneOn(todayKey()), n = done.length, total = DAILY.length, frac = n/total;
   $("dateLabel").textContent = now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-  const s = streak(); $("streak").textContent = "🥕 " + s + " day streak";
+  const s = streak(); $("streak").textContent = s + " day streak";
   const name = state.bunny.trim();
   const mood = n===0?0 : frac<.5?1 : frac<1?2 : 3;
   heroBunny.setAttribute("class","bunny m"+mood);
@@ -504,12 +548,17 @@ function render(){
 
   const list = $("dailyList"); list.textContent = "";
   for(const t of DAILY){
-    const li = document.createElement("li"), b = document.createElement("button");
-    b.type="button"; b.className="task"; b.id="task-"+t.id; b.setAttribute("role","checkbox"); b.setAttribute("aria-checked", done.includes(t.id));
-    b.innerHTML = '<span class="tick">'+CHECK+'</span><span><span class="t-name"></span><span class="t-note"></span></span>';
-    b.querySelector(".t-name").textContent=t.name; b.querySelector(".t-note").textContent=t.note;
-    b.addEventListener("click", ()=>toggleDaily(t.id));
-    li.appendChild(b); list.appendChild(li);
+    const isDone = done.includes(t.id), li = document.createElement("li");
+    const row = document.createElement(isDone ? "div" : "button");
+    row.className = "task daily"; row.id = "task-"+t.id; row.setAttribute("aria-checked", isDone);
+    if(!isDone){ row.type = "button"; }
+    row.innerHTML = '<span class="tick">'+CHECK+'</span><span><span class="t-name"></span><span class="t-note"></span></span>' +
+      (isDone ? '<button type="button" class="undo">Undo</button>' : '<span class="go"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>Play</span>');
+    row.querySelector(".t-name").textContent = t.name;
+    row.querySelector(".t-note").textContent = isDone ? "Done today" : t.note;
+    if(isDone){ const u = row.querySelector(".undo"); u.setAttribute("aria-label","Undo "+t.name); u.addEventListener("click", ()=>undoDaily(t.id)); }
+    else { row.setAttribute("aria-label", t.name+". Play "+(GAMES[t.id]?GAMES[t.id].title:"")+" to tick it off"); row.addEventListener("click", ()=>openGame(t.id, t.name, ()=>completeDaily(t.id))); }
+    li.appendChild(row); list.appendChild(li);
   }
 
   const wl = $("weeklyList"); wl.textContent="";
@@ -520,8 +569,8 @@ function render(){
     row.querySelector(".t-name").textContent=t.name; row.querySelector(".t-note").textContent=t.note;
     const pill=row.querySelector(".pill"); pill.className="pill "+(due?"due":"ok");
     pill.textContent = ago===null ? "Not yet" : ago===0 ? "Done today" : due ? "Due now" : "Done "+ago+(ago===1?" day ago":" days ago");
-    const btn=row.querySelector(".mini"); btn.id="weekly-"+t.id; btn.textContent = ago===0 ? "Undo" : "Did it";
-    btn.addEventListener("click", ()=>toggleWeekly(t.id));
+    const btn=row.querySelector(".mini"); btn.id="weekly-"+t.id; btn.textContent = ago===0 ? "Undo" : "Play";
+    btn.addEventListener("click", ()=> ago===0 ? undoWeekly(t.id) : openGame(t.id, t.name, ()=>completeWeekly(t.id)));
     li.appendChild(row); wl.appendChild(li);
   }
 
@@ -554,28 +603,99 @@ function binky(){
     wrap.appendChild(h); setTimeout(()=>h.remove(),1200);
   }
 }
-function toggleDaily(id){
-  const k=todayKey(), arr=(state.days[k]||[]).slice(), i=arr.indexOf(id), wasFull=isFull(k);
-  if(i>=0) arr.splice(i,1); else arr.push(id);
-  state.days[k]=arr; persist(); render();
-  const el = $("task-"+id); if(el) el.focus();
-  if(i<0){
-    binky();
-    if(!wasFull && isFull(k)){ clearTimeout(toastTimer); $("toast").classList.remove("show"); celebrate(); }
-    else toast(affirmation(id));
-  }
+/* ---------- tasks ---------- */
+function completeDaily(id){
+  const k=todayKey(), arr=(state.days[k]||[]).slice();
+  if(arr.includes(id)) return;
+  const wasFull = isFull(k);
+  arr.push(id); state.days[k]=arr; persist(); render();
+  gameAfter = ()=>{ binky(); const el=$("task-"+id); if(el) el.focus(); if(!wasFull && isFull(k)) setTimeout(celebrate, 650); };
 }
-function toggleWeekly(id){
+function undoDaily(id){
+  const k=todayKey(); state.days[k]=(state.days[k]||[]).filter(x=>x!==id); persist(); render();
+  const el=$("task-"+id); if(el) el.focus();
+  toast("Unticked. Play it again whenever you're ready.");
+}
+function completeWeekly(id){
   const k=todayKey(), w=state.weekly[id]||{last:null,prev:null};
-  if(w.last===k){ state.weekly[id]={last:w.prev,prev:null}; persist(); render(); }
-  else { state.weekly[id]={last:k,prev:w.last}; persist(); render(); binky(); toast(affirmation(id)); }
-  const el = $("weekly-"+id); if(el) el.focus();
+  if(w.last===k) return;
+  state.weekly[id]={last:k,prev:w.last}; persist(); render();
+  gameAfter = ()=>{ binky(); const el=$("weekly-"+id); if(el) el.focus(); };
 }
-function celebrate(){ $("celText").textContent = fill(pick(DONE_LINES)); $("celebrate").hidden=false; $("celClose").focus(); }
+function undoWeekly(id){
+  const w=state.weekly[id]; if(w) state.weekly[id]={last:w.prev,prev:null};
+  persist(); render(); const el=$("weekly-"+id); if(el) el.focus();
+}
+
+/* ---------- mini game host ---------- */
+let gameCleanup = null, gameAfter = null, gameReturn = null;
+function openGame(id, taskName, onWin){
+  const g = GAMES[id];
+  if(!g){ onWin(); if(gameAfter){ const a=gameAfter; gameAfter=null; a(); } toast(affirmation(id)); return; }
+  gameReturn = document.activeElement; gameAfter = null;
+  $("gameTask").textContent = taskName; $("gameTitle").textContent = g.title; $("gameHow").textContent = g.how;
+  $("gameSay").textContent = ""; $("gameSay").className = "game-say"; $("gameWin").hidden = true;
+  $("gMeter").style.width = "0"; $("gCount").textContent = "";
+  const old = $("stage"), stage = old.cloneNode(false); stage.className = "stage"; old.replaceWith(stage);
+  $("game").hidden = false; document.body.style.overflow = "hidden";
+  FX.sfx("pop");
+  let won = false;
+  const api = {
+    progress(f, label){ $("gMeter").style.width = Math.round(Math.max(0,Math.min(1,f))*100)+"%"; if(label!=null) $("gCount").textContent = label; },
+    say(text, tone){ const s=$("gameSay"); s.textContent = text||""; s.className = "game-say"+(tone?" "+tone:""); },
+    fill,
+    bunnyArt(){ return $("bunnyArt").content.querySelector("svg").cloneNode(true); },
+    win(){
+      if(won) return; won = true;
+      api.progress(1);
+      onWin();
+      FX.sfx("win"); FX.buzz([15,60,25]);
+      $("gamePraise").textContent = affirmation(id);
+      setTimeout(()=>{
+        if($("game").hidden) return;
+        $("gameWin").hidden = false; $("gameDone").focus();
+        const st = document.querySelector("#gameWin .stamp");
+        setTimeout(()=>{ FX.burstAt(st,{type:"confetti",count:44,speed:8}); FX.burstAt(st,{type:"heart",count:12,speed:4.5,up:true,size:9}); }, 180);
+      }, 350);
+    }
+  };
+  requestAnimationFrame(()=>{
+    try{ gameCleanup = g.start(stage, api) || null; }
+    catch(err){ console.error(err); api.say("This game hit a snag, so it's ticked off for you.", "warn"); api.win(); }
+  });
+  $("gameClose").focus({preventScroll:true});
+}
+function closeGame(){
+  if($("game").hidden) return;
+  if(gameCleanup){ try{ gameCleanup(); }catch(e){} gameCleanup = null; }
+  FX.pourStop();
+  $("game").hidden = true; document.body.style.overflow = "";
+  const after = gameAfter; gameAfter = null;
+  if(after) after(); else if(gameReturn && document.contains(gameReturn)) gameReturn.focus();
+}
+$("gameClose").addEventListener("click", closeGame);
+$("gameDone").addEventListener("click", closeGame);
+
+/* ---------- all done ---------- */
+function celebrate(){
+  const P = window.BUNNY_PRAISE || {}, pool = (P.allDone && P.allDone.length) ? P.allDone : DONE_LINES;
+  let msg = fill(pick(pool));
+  const s = streak(); if(P.streak && P.streak[s]) msg += " " + fill(P.streak[s]);
+  $("celText").textContent = msg; $("celebrate").hidden = false; $("celClose").focus();
+  FX.sfx("win");
+  const box = document.querySelector("#celebrate .box");
+  setTimeout(()=>{ FX.burstAt(box,{type:"confetti",count:80,speed:10}); FX.burstAt(box,{type:"heart",count:22,speed:6,size:10}); }, 200);
+  setTimeout(()=>FX.burstAt(box,{type:"sparkle",count:24,speed:7}), 700);
+}
 function closeCelebrate(){ $("celebrate").hidden=true; }
 $("celClose").addEventListener("click", closeCelebrate);
 $("celebrate").addEventListener("click", e=>{ if(e.target.id==="celebrate") closeCelebrate(); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeCelebrate(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ if(!$("game").hidden) closeGame(); else closeCelebrate(); } });
+
+/* ---------- sound toggle ---------- */
+function syncSoundBtn(){ const on = !FX.isMuted(), b=$("soundBtn"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on?"Sound on":"Sound off"); }
+$("soundBtn").addEventListener("click", ()=>{ FX.setMuted(!FX.isMuted()); syncSoundBtn(); if(!FX.isMuted()) FX.sfx("pop"); });
+syncSoundBtn();
 
 /* ---------- settings ---------- */
 function fillSettings(force){
