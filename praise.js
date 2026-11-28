@@ -111,7 +111,7 @@ window.BUNNY_PRAISE = {
     14: "two weeks straight. so proud of you.",
     30: "30 DAYS. a whole month. i'm obsessed with you, {her}.",
     50: "50 days!! you're unstoppable.",
-    100: "100 days. actual legend. proudest boyfriend ever, {her}."
+    100: "100 days. actual legend. i'm so proud of you, {her}."
   },
 
   // free play
