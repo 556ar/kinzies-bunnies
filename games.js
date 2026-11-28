@@ -244,15 +244,18 @@ function catchGame(stage, api){
   const bowl = stage.querySelector(".c-bowl"), heap = stage.querySelector(".c-heap"), hint = stage.querySelector(".c-hint");
   const N = 12; let got = 0, bx = .5, spawnT = .4, items = [], over = false;
   const size = () => stage.getBoundingClientRect();
-  const move = e => { const r = size(); bx = clamp((e.clientX-r.left)/r.width, .08, .92); hint.classList.add("hide"); };
+  // Position the bowl with `left` (not transform) so the catch bounce can't fight it,
+  // and move it right away on every finger move instead of waiting for the next frame.
+  const place = W => { const bw = Math.min(110, W*.28); bowl.style.width = bw+"px"; bowl.style.left = (bx*W - bw/2)+"px"; return bw; };
+  const move = e => { const r = size(); bx = clamp((e.clientX-r.left)/r.width, .08, .92); place(r.width); hint.classList.add("hide"); };
+  place(size().width);
   stage.addEventListener("pointermove", move);
   stage.addEventListener("pointerdown", e => { move(e); try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
-  const key = e => { if(e.key==="ArrowLeft"){ bx = clamp(bx-.07,.08,.92); e.preventDefault(); } if(e.key==="ArrowRight"){ bx = clamp(bx+.07,.08,.92); e.preventDefault(); } };
+  const key = e => { if(e.key==="ArrowLeft"){ bx = clamp(bx-.07,.08,.92); e.preventDefault(); } if(e.key==="ArrowRight"){ bx = clamp(bx+.07,.08,.92); e.preventDefault(); } place(size().width); };
   document.addEventListener("keydown", key);
   const stopLoop = loop(dt => {
-    const r = size(), W = r.width, H = r.height, bw = Math.min(110, W*.28), by = H - 58;
-    bowl.style.width = bw+"px";
-    bowl.style.transform = "translateX("+(bx*W - bw/2)+"px)";
+    const r = size(), W = r.width, H = r.height, by = H - 58;
+    const bw = place(W);
     if(!over){
       spawnT -= dt;
       if(spawnT<=0){

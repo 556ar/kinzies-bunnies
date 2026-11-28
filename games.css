@@ -159,7 +159,7 @@
 /* ---------- catch ---------- */
 .g-catch{background:linear-gradient(180deg,var(--hay-soft),var(--surface-2) 60%);cursor:ew-resize}
 .c-chute{position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,#c99a33 0 18px,#e3b64f 18px 36px)}
-.c-bowl{position:absolute;left:0;bottom:14px;height:44px;border-radius:0 0 60px 60px;background:#f2a7b8;border:4px solid #d97a91;border-top-width:6px;overflow:hidden;will-change:transform}
+.c-bowl{position:absolute;left:0;bottom:14px;height:44px;border-radius:0 0 60px 60px;background:#f2a7b8;border:4px solid #d97a91;border-top-width:6px;overflow:hidden;transform-origin:50% 100%}
 .c-bowl.bump{animation:bump .25s}
 .c-heap{position:absolute;inset:0}
 .c-bit{position:absolute;width:9px;height:6px;border-radius:4px;background:#a77b4f}
