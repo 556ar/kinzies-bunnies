@@ -1,142 +1,136 @@
-// Bunny Day praise. Edit freely: save, then push to update the site.
-// {bunny} / {Bunny} = the bunny's name (lowercase/uppercase start). If empty, it says "your bunny".
-// {her} = a spot where a pet name MAY go. Sometimes it's filled with a random pet name below,
-//         sometimes it's left out (", {her}" just disappears), so they don't show up every time.
-//         Always write it as ", {her}" right before the end of a sentence.
+// praise lines. edit whatever, save, push.
+// {bunny} / {Bunny} = bunny's name (lowercase/uppercase start). blank = "your bunny"
+// {her} = spot where a pet name MIGHT go (random, not every time). always write it as ", {her}" at the end of a sentence
 window.BUNNY_PRAISE = {
-  // Picked at random. Her own name (if she sets it on the site) gets mixed in too.
   petNames: ["my sweet girl", "baby", "princess", "my pretty girl", "sweetie", "darling", "angel", "sweetheart"],
 
-  // How often a message gets a pet name: 0 = never, 1 = every time. 0.4 = about 4 in 10 messages.
+  // 0 = never, 1 = every time
   petNameChance: 0.4,
 
-  // Shown after each mini game. One is picked at random (no repeats until the list runs out).
   tasks: {
     hay: [
-      "Look at that full hay rack. I'm so proud of you, {her}.",
-      "You never forget the most important thing {bunny} needs. That's how much you care.",
-      "Fresh hay, happy tummy. You take such good care of the ones you love, {her}.",
-      "Watching you look after {bunny} makes me so proud of you."
+      "hay's all filled up!! proud of you, {her}.",
+      "you never forget the hay lol, {bunny} is so spoiled.",
+      "look at that, full rack. good job, {her}.",
+      "{Bunny} is gonna be munching all day thanks to you."
     ],
     water: [
-      "Right to the line. You're so careful with everything you love, {her}.",
-      "Fresh water, poured with love. I'm really proud of you.",
-      "You always think of the little things. It's one of my favorite things about you, {her}.",
-      "{Bunny} gets fresh water today because you remembered. You're amazing."
+      "perfect pour, right to the line. ur so careful with everything, {her}.",
+      "fresh water! {bunny} says thank you.",
+      "you always remember the little stuff and i love that about you, {her}.",
+      "not one drop spilled?? ok show off."
     ],
     greens: [
-      "You knew exactly what's good for {bunny}. You're so smart, {her}.",
-      "That salad was made with so much love. I'm proud of you.",
-      "You've really learned how to take care of {bunny}, and it shows, {her}.",
-      "{Bunny} has the sweetest, smartest chef in the world. That's you."
+      "you really know what {bunny} likes huh, {her}.",
+      "best salad chef ever fr.",
+      "you've gotten so good at this. i can tell, {her}.",
+      "{Bunny} is eating better than me honestly."
     ],
     pellets: [
-      "Caught every single one. I'm so proud of you, {her}.",
-      "Look at you, getting everything just right. You're doing so well.",
-      "{Bunny}'s bowl is full and my heart is too, {her}.",
-      "You make everything look easy. I'm proud of you every day."
+      "caught every single one!! proud of you, {her}.",
+      "ur actually so good at this.",
+      "full bowl = happy bunny. you did that, {her}.",
+      "you make it look easy lol."
     ],
     litter: [
-      "That's the hardest job and you did it without a single complaint. I'm so proud of you, {her}.",
-      "You take care of the not-fun parts too. That's real love, and I see it.",
-      "Spotless. {Bunny} is so lucky to have you, and so am I, {her}.",
-      "Doing the boring stuff with a smile? You're incredible."
+      "ok that's the worst job and you just did it no complaining. so proud of you, {her}.",
+      "doing the gross stuff too. that's real love right there.",
+      "spotless!! {bunny} is lucky to have you and so am i, {her}.",
+      "nobody likes cleaning the litter box but you still do it. ur amazing."
     ],
     play: [
-      "{Bunny} had the best time with you. You make everyone happy, {her}.",
-      "Playtime with you is the best part of {bunny}'s day. I completely understand why.",
-      "You bring so much joy to everyone around you, {her}.",
-      "Somewhere a bunny is doing zoomies because of you. I'm proud of you."
+      "{Bunny} had the best time with you, {her}.",
+      "playtime with you is def the best part of {bunny}'s day. i get it.",
+      "i bet {bunny} is doing zoomies rn because of you.",
+      "you make everyone happy, it's not fair, {her}."
     ],
     check: [
-      "You noticed everything. You're so caring and so smart, {her}.",
-      "Checking on {bunny} like that is real love. I'm really proud of you.",
-      "{Bunny} is healthy because of how much attention you give. You're wonderful, {her}.",
-      "Look at you, basically a bunny vet. I'm so proud of you."
+      "you checked everything! such a good bunny mom, {her}.",
+      "{Bunny} is healthy bc you pay so much attention. proud of you.",
+      "basically a bunny vet now lol.",
+      "you notice everything i swear."
     ],
     love: [
-      "Tooth purrs! That's how a bunny says 'I love you,' and {bunny} said it to you, {her}.",
-      "You're so gentle. Everyone feels safe with you, me included.",
-      "{Bunny} melted in your hands. I completely understand the feeling, {her}.",
-      "Thank you for slowing down for the sweet moments. I love that about you."
+      "tooth purrs!! that's literally how bunnies say i love you, {her}.",
+      "you're so gentle with {bunny}. everyone feels safe with you, me too.",
+      "{Bunny} totally melted lol. i know the feeling, {her}.",
+      "i love that you take time for the cuddly stuff."
     ],
     brush: [
-      "All that fluff, gone. You're so patient and so sweet, {her}.",
-      "You turned brushing into a little spa day. {Bunny} is so lucky.",
-      "So much care in every stroke. I'm proud of you, {her}."
+      "all that fluff is gone!! you're so patient, {her}.",
+      "little spa day for {bunny}. so spoiled.",
+      "so gentle. proud of you, {her}."
     ],
     deep: [
-      "A whole deep clean. That was real work and you did it. I'm so proud of you, {her}.",
-      "{Bunny}'s home is sparkling because of you. You deserve the world.",
-      "You put so much love into everything you do, {her}."
+      "a whole deep clean?? that's a lot of work and you did it. so proud of you, {her}.",
+      "{Bunny}'s place is sparkling because of you.",
+      "you put so much love into everything, {her}."
     ],
     toys: [
-      "You picked perfectly. You always know what's safe, {her}.",
-      "New toy day! {Bunny} is spoiled, and it's all because of you.",
-      "You're so thoughtful. I'm proud of you, {her}."
+      "good pick! you always know what's safe, {her}.",
+      "new toy day!! {bunny} is so spoiled lol.",
+      "you're so thoughtful, {her}."
     ],
     nails: [
-      "Nail trims are scary and you were so calm and gentle. I'm so proud of you, {her}.",
-      "Four paws, all done. You're braver than you think.",
-      "Steady hands and the softest heart. That's you, {her}."
+      "nail trims are scary and you stayed so calm. so proud of you, {her}.",
+      "all four paws done!! you're braver than you think.",
+      "steady hands and the softest heart. that's you, {her}."
     ]
   },
 
-  // Sometimes shown instead of a task message, so it doesn't get predictable.
+  // random ones mixed in
   general: [
-    "I'm so proud of you, {her}.",
-    "You're doing such a good job. I mean it with my whole heart.",
-    "{Bunny} is so lucky to have you. So am I, {her}.",
-    "You put your whole heart into everything. It's one of the reasons I love you.",
-    "Every little thing you do for {bunny} shows how kind you are, {her}.",
-    "You show up every single day. That means so much.",
-    "I hope you know how amazing you are, {her}.",
-    "You're the best bunny mom in the world. It's not even close.",
-    "You make everything around you softer and happier, {her}.",
-    "Your patience and kindness never stop amazing me.",
-    "Proud of you for this, and for a hundred other things, {her}.",
-    "You're kinder than you give yourself credit for.",
-    "Watching you care for {bunny} makes me smile every time, {her}.",
-    "You make taking care of someone look easy. It isn't. You're just that good."
+    "i'm so proud of you, {her}.",
+    "you're doing so good. i mean it.",
+    "{Bunny} is lucky to have you. so am i, {her}.",
+    "you put your whole heart into everything and it's one of my favorite things about you.",
+    "you're so sweet to {bunny}, {her}.",
+    "you show up every single day. that means a lot.",
+    "i hope you know how amazing you are, {her}.",
+    "best bunny mom in the world, not even close.",
+    "you make everything better, {her}.",
+    "proud of you for this and like a hundred other things.",
+    "you're kinder than you think you are, {her}.",
+    "seeing you take care of {bunny} makes me smile every time."
   ],
 
-  // Shown when every daily task is done.
+  // when every daily task is done
   allDone: [
-    "You did every single thing today. I'm so proud of you, {her}.",
-    "All done! {Bunny} is fed, clean, checked and loved, and that's all because of you.",
-    "A whole day of taking care of {bunny}, finished. Take a second to be proud of yourself, because I am, {her}.",
-    "Everything's done. If anyone deserves a big hug right now, it's you, {her}.",
-    "Another perfect day of care. I love how much heart you put into this.",
-    "You finished everything. {Bunny} is happy, and I'm so lucky to have someone as caring as you, {her}."
+    "you did everything today!! so proud of you, {her}.",
+    "all done! {Bunny} is fed, clean and loved and that's all you.",
+    "whole day done. take a sec to be proud of yourself bc i am, {her}.",
+    "everything's done. you deserve the biggest hug rn, {her}.",
+    "another perfect day. i love how much you care about this.",
+    "you finished it all. {bunny} is happy and i'm lucky to have you, {her}."
   ],
 
-  // Extra line added to the "all done" message when the streak hits these numbers.
+  // extra line on streak days
   streak: {
-    3: "Three days in a row! I'm so proud of you.",
-    7: "A whole week streak! You're amazing, {her}.",
-    14: "Two weeks straight. Your dedication makes me so proud.",
-    30: "30 days in a row. A whole month of love. I'm in awe of you, {her}.",
-    50: "50 days! You're unstoppable and I'm so proud of you.",
-    100: "100 days. Legend status. I'm the proudest person alive, {her}."
+    3: "3 days in a row!! proud of you.",
+    7: "a whole week streak?? you're amazing, {her}.",
+    14: "two weeks straight. so proud of you.",
+    30: "30 DAYS. a whole month. i'm obsessed with you, {her}.",
+    50: "50 days!! you're unstoppable.",
+    100: "100 days. actual legend. proudest boyfriend ever, {her}."
   },
 
-  // Shown now and then during free play.
+  // free play
   freeplay: {
     snack: [
-      "{Bunny} says thank you with a happy nose wiggle.",
-      "Spoiling {bunny} again? I love that about you, {her}.",
-      "That one was a hit! You know {bunny} so well.",
+      "{Bunny} did a happy little nose wiggle.",
+      "spoiling {bunny} again? lol i love that, {her}.",
+      "that one was a hit!",
       "{Bunny} would follow you anywhere for that, {her}.",
-      "You really know the way to a bunny's heart. And mine.",
-      "{Bunny} is having the best day ever, thanks to you, {her}."
+      "you know the way to a bunny's heart. and mine.",
+      "{Bunny} is having the best day ever, {her}."
     ],
     pet: [
-      "{Bunny} is melting into a happy little loaf.",
-      "You have the gentlest hands, {her}.",
-      "{Bunny} feels so loved right now. You're so sweet.",
+      "{Bunny} is a happy little loaf now.",
+      "you have the gentlest hands, {her}.",
+      "{Bunny} feels so loved rn.",
       "Purrs! That means pure happiness, {her}.",
-      "Nobody gives pets like you do.",
-      "{Bunny} never wants you to stop, and honestly, neither would I, {her}."
+      "nobody gives pets like you.",
+      "{Bunny} never wants you to stop. same tbh, {her}."
     ]
   }
 };
